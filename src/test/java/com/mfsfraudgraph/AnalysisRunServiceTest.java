@@ -1,4 +1,3 @@
-
 package com.mfsfraudgraph;
 
 import com.mfsfraudgraph.model.AnalysisRun;
@@ -209,4 +208,70 @@ class AnalysisRunServiceTest {
 
                 verify(repository).save(any(AnalysisRun.class));
         }
+
+        // TEST 10: Fingerprint remains consistent regardless of map order
+        @Test
+        void shouldGenerateSameFingerprintRegardlessOfRuleOrder() {
+
+                Map<String, Integer> versions1 = Map.of(
+                                "RULE_01", 1,
+                                "RULE_02", 2);
+
+                Map<String, Integer> versions2 = Map.of(
+                                "RULE_02", 2,
+                                "RULE_01", 1);
+
+                when(repository.findByRunFingerprint(any()))
+                                .thenReturn(Optional.empty());
+
+                when(repository.save(any(AnalysisRun.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
+
+                AnalysisRun first = service.startRun("DATASET_001", versions1);
+                AnalysisRun second = service.startRun("DATASET_001", versions2);
+
+                assertEquals(first.getRunFingerprint(), second.getRunFingerprint());
+        }
+
+        // TEST 11: Different rule versions generate different fingerprints
+        @Test
+        void shouldGenerateDifferentFingerprintForDifferentRuleVersions() {
+
+                Map<String, Integer> versions1 = Map.of("RULE_01", 1);
+                Map<String, Integer> versions2 = Map.of("RULE_01", 2);
+
+                when(repository.findByRunFingerprint(any()))
+                                .thenReturn(Optional.empty());
+
+                when(repository.save(any(AnalysisRun.class)))
+                                .thenAnswer(invocation -> invocation.getArgument(0));
+
+                AnalysisRun first = service.startRun("DATASET_001", versions1);
+                AnalysisRun second = service.startRun("DATASET_001", versions2);
+
+                assertNotEquals(first.getRunFingerprint(), second.getRunFingerprint());
+        }
+
+        // TEST 12: Reject null generated findings
+        @Test
+        void shouldRejectNullGeneratedFindings() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> service.completeRun("RUN_001", null));
+
+                verifyNoInteractions(repository);
+        }
+
+        // TEST 13: Reject empty run ID
+        @Test
+        void shouldRejectEmptyRunId() {
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> service.completeRun(" ", List.of()));
+
+                verifyNoInteractions(repository);
+        }
+
 }
