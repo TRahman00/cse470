@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detection Rules | MFS FraudGraph</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #101827;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #ffffff;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 15px;
+            background: #111827;
+            color: white;
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        label {
+            color: #d1d5db;
+        }
+
+        button, .link-button {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button:hover, .link-button:hover {
+            background: #1d4ed8;
+        }
+
+        .rule {
+            padding: 18px 0;
+            border-bottom: 1px solid #374151;
+        }
+
+        .rule:last-child {
+            border-bottom: none;
+        }
+
+        .status-enabled {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .status-disabled {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #4ade80;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: #f87171;
+            margin-bottom: 15px;
+        }
+
+        .muted {
+            color: #9ca3af;
+        }
+
+        .update-form {
+            margin-top: 15px;
+            padding: 15px;
+            background: #111827;
+            border-radius: 8px;
+        }
+
+        .history {
+            margin-top: 12px;
+            padding-left: 20px;
+        }
+
+        .history li {
+            margin: 8px 0;
+        }
+
+        .top-link {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/dashboard" class="top-link">← Back to Dashboard</a>
+
+    <h1>Detection Rule Management</h1>
+
+    <p class="subtitle">
+        Manage rule limits, activation status and historical versions.
+    </p>
+
+    <p class="success"
+       th:if="${successMessage}"
+       th:text="${successMessage}"></p>
+
+    <p class="error"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}"></p>
+
+    <!-- Create rule: administrators only -->
+    <section class="panel" sec:authorize="hasRole('ADMIN')">
+
+        <h2>Create Detection Rule</h2>
+
+        <form th:action="@{/rules/create}" method="post">
+
+            <label>Rule Name</label>
+            <input type="text" name="name"
+                   placeholder="Example: Fast Onward Transfer"
+                   required>
+
+            <label>Description</label>
+            <textarea name="description"
+                      placeholder="Describe what this rule detects"></textarea>
+
+            <label>Rule Limit</label>
+            <input type="number" name="limit"
+                   min="0.01" step="0.01"
+                   placeholder="Enter rule limit"
+                   required>
+
+            <button type="submit">Create Rule</button>
+
+        </form>
+
+    </section>
+
+    <!-- Existing rules -->
+    <section class="panel">
+
+        <h2>Existing Detection Rules</h2>
+
+        <p class="muted" th:if="${#lists.isEmpty(rules)}">
+            No detection rules have been created yet.
+        </p>
+
+        <div th:each="rule : ${rules}" class="rule">
+
+            <h3 th:text="${rule.name}">Rule Name</h3>
+
+            <p class="muted" th:text="${rule.description}">
+                Rule description
+            </p>
+
+            <p>
+                Limit:
+                <strong th:text="${rule.limit}">0</strong>
+            </p>
+
+            <p>
+                Current version:
+                <strong th:text="${rule.currentVersion}">1</strong>
+            </p>
+
+            <p th:if="${rule.enabled}" class="status-enabled">
+                ENABLED
+            </p>
+
+            <p th:unless="${rule.enabled}" class="status-disabled">
+                DISABLED
+            </p>
+
+            <!-- Administrator update form -->
+            <div class="update-form"
+                 sec:authorize="hasRole('ADMIN')">
+
+                <form th:action="@{/rules/{id}/update(id=${rule.id})}"
+                      method="post">
+
+                    <label>New Rule Limit</label>
+
+                    <input type="number"
+                           name="limit"
+                           min="0.01"
+                           step="0.01"
+                           th:value="${rule.limit}"
+                           required>
+
+                    <label>
+                        <input type="checkbox"
+                               name="enabled"
+                               value="true"
+                               th:checked="${rule.enabled}">
+                        Rule Enabled
+                    </label>
+
+                    <label>Change Reason</label>
+
+                    <input type="text"
+                           name="changeNote"
+                           placeholder="Explain why this rule changed">
+
+                    <button type="submit">Save New Version</button>
+
+                </form>
+
+            </div>
+
+            <p>
+                <a class="top-link"
+                   th:href="@{/rules/{id}/history(id=${rule.id})}">
+                    View Version History
+                </a>
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Version history, when requested -->
+    <section class="panel" th:if="${versions != null}">
+
+        <h2>
+            Version History:
+            <span th:text="${rule.name}"></span>
+        </h2>
+
+        <p th:if="${#lists.isEmpty(versions)}" class="muted">
+            No previous versions are available.
+        </p>
+
+        <ul class="history">
+            <li th:each="version : ${versions}">
+
+                <strong>
+                    Version
+                    <span th:text="${version.version}"></span>
+                </strong>
+
+                — Limit:
+                <span th:text="${version.limit}"></span>
+
+                — Status:
+                <span th:text="${version.enabled ? 'Enabled' : 'Disabled'}">
+                </span>
+
+                <br>
+
+                <small class="muted">
+                    Changed at:
+                    <span th:text="${version.changedAt}"></span>
+                    <br>
+                    Changed by:
+                    <span th:text="${version.changedBy}"></span>
+                    <br>
+                    Reason:
+                    <span th:text="${version.changeNote}"></span>
+                </small>
+
+            </li>
+        </ul>
+
+        <a href="/rules" class="top-link">← Back to all rules</a>
+
+    </section>
+
+</div>
+
+</body>
+</html>
