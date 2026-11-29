@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -27,20 +26,20 @@
         }
 
         .graph-panel {
+            padding: 24px;
             background: white;
             border: 1px solid #e2d4f4;
             border-radius: 20px;
-            padding: 24px;
             box-shadow: 0 12px 35px #6b329415;
         }
 
+        /* F06: Transaction graph */
         #transactionGraph {
             height: 520px;
-            border-radius: 15px;
             background: #fbf8ff;
+            border-radius: 15px;
         }
 
-        /* Provider legend */
         .graph-legend {
             display: flex;
             align-items: center;
@@ -70,24 +69,239 @@
         }
 
         .bkash-dot {
-            background: #E92D85;
+            background: #e92d85;
         }
 
         .nagad-dot {
-            background: #F28C28;
+            background: #f28c28;
         }
 
         .rocket-dot {
-            background: #8645C9;
+            background: #8645c9;
         }
 
-        /* Selected account or transaction details */
         #graphDetails {
             margin-top: 18px;
             padding: 18px;
             background: #f1e9ff;
             border-radius: 12px;
             color: #391467;
+        }
+
+        /* Shared feature panel styling */
+        .timeline-panel,
+        .replay-panel {
+            margin-top: 24px;
+            padding: 24px;
+            background: #fbf8ff;
+            border: 1px solid #e7d8f5;
+            border-radius: 16px;
+        }
+
+        .timeline-panel h2,
+        .replay-panel h2 {
+            margin: 0 0 10px;
+            color: #391467;
+            font-size: 21px;
+        }
+
+        /* F07: Account transaction timeline */
+        #timelineSubtitle {
+            margin-bottom: 20px;
+            color: #71558f;
+            font-size: 14px;
+        }
+
+        #accountTimeline {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .timeline-empty {
+            padding: 20px;
+            background: white;
+            border: 1px dashed #d9c5ed;
+            border-radius: 12px;
+            color: #71558f;
+            text-align: center;
+        }
+
+        .timeline-entry {
+            padding: 18px 20px;
+            background: white;
+            border: 1px solid #e8daf8;
+            border-left: 4px solid #9651d5;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #6b32940c;
+        }
+
+        .timeline-entry strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #391467;
+            font-size: 14px;
+        }
+
+        .timeline-entry p {
+            margin: 0;
+            color: #71558f;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Outgoing transactions */
+        .timeline-entry.timeline-outgoing {
+            border-left-color: #e92d85;
+            background: #fffafd;
+        }
+
+        /* Incoming transactions */
+        .timeline-entry.timeline-incoming {
+            border-left-color: #35bb83;
+            background: #f7fffa;
+        }
+
+        /* F09: Transaction pattern replay */
+        .replay-description {
+            color: #71558f;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .replay-panel label {
+            display: block;
+            margin: 20px 0 8px;
+            color: #391467;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        #replayPattern {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px;
+            border: 1px solid #d9c5ed;
+            border-radius: 10px;
+            background: white;
+            color: #391467;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        .replay-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .replay-controls button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #8645c9;
+            color: white;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .replay-controls button:hover:not(:disabled) {
+            background: #542084;
+        }
+
+        .replay-controls button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .replay-controls button:focus-visible,
+        #replayPattern:focus-visible {
+            outline: 3px solid #35bb83;
+            outline-offset: 3px;
+        }
+
+        #replayPlay {
+            background: #269d73;
+        }
+
+        #replayPlay:hover:not(:disabled) {
+            background: #197c58;
+        }
+
+        #replayPause {
+            background: #d97735;
+        }
+
+        #replayPause:hover:not(:disabled) {
+            background: #b65b20;
+        }
+
+        #replayReset {
+            background: #71558f;
+        }
+
+        #replayReset:hover:not(:disabled) {
+            background: #542084;
+        }
+
+        .replay-status {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f1e9ff;
+            border: 1px solid #e7d8f5;
+            border-radius: 12px;
+            color: #391467;
+        }
+
+        .replay-status strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .replay-status p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .replay-note {
+            margin-top: 15px;
+            color: #71558f;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Responsive layout */
+        @media (max-width: 600px) {
+            main {
+                padding: 20px 4%;
+            }
+
+            .graph-panel,
+            .timeline-panel,
+            .replay-panel {
+                padding: 16px;
+            }
+
+            .graph-legend {
+                gap: 14px;
+            }
+
+            #transactionGraph {
+                height: 400px;
+            }
+
+            .replay-controls {
+                gap: 8px;
+            }
+
+            .replay-controls button {
+                padding: 11px 14px;
+                font-size: 12px;
+            }
         }
     </style>
 </head>
@@ -104,6 +318,8 @@
         <p>Explore simulated mobile financial transactions.</p>
 
         <section class="graph-panel">
+
+            <!-- F06: Transaction Network -->
             <h2>Transaction Network</h2>
 
             <div class="graph-legend">
@@ -128,12 +344,102 @@
             <div id="graphDetails" aria-live="polite">
                 Click an account or transaction arrow to view details.
             </div>
+
+            <!-- F07: Account-Centered Transaction Timeline -->
+            <section class="timeline-panel"
+                     aria-labelledby="timelineTitle">
+
+                <h2 id="timelineTitle">
+                    Account Transaction Timeline
+                </h2>
+
+                <p id="timelineSubtitle">
+                    Select an account in the graph to view
+                    its transaction history.
+                </p>
+
+                <div id="accountTimeline" aria-live="polite">
+                    <p class="timeline-empty">
+                        No account selected yet.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- F09: Transaction Pattern Replay -->
+            <section class="replay-panel"
+                     aria-labelledby="replayTitle">
+
+                <h2 id="replayTitle">
+                    Transaction Pattern Replay
+                </h2>
+
+                <p class="replay-description">
+                    Replay simulated transactions in chronological order
+                    to explore how funds move between connected accounts.
+                </p>
+
+                <label for="replayPattern">
+                    Select Transaction Sequence
+                </label>
+
+                <select id="replayPattern">
+                    <option value="cycle">
+                        Sample Cycle: A → B → C → A
+                    </option>
+
+                    <option value="all">
+                        All Sample Transactions
+                    </option>
+                </select>
+
+                <div class="replay-controls">
+                    <button type="button" id="replayPrevious">
+                        Previous
+                    </button>
+
+                    <button type="button" id="replayPlay">
+                        Play
+                    </button>
+
+                    <button type="button" id="replayPause">
+                        Pause
+                    </button>
+
+                    <button type="button" id="replayNext">
+                        Next
+                    </button>
+
+                    <button type="button" id="replayReset">
+                        Reset
+                    </button>
+                </div>
+
+                <div class="replay-status" aria-live="polite">
+                    <strong id="replayProgress">
+                        Step 0 of 3
+                    </strong>
+
+                    <p id="replayDetails">
+                        Select Play or Next to begin the replay.
+                    </p>
+                </div>
+
+                <p class="replay-note">
+                    Demonstration only. These are simulated transactions.
+                    A displayed transfer sequence does not establish fraud.
+                </p>
+
+            </section>
+
         </section>
     </main>
 
+    <!-- Cytoscape.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.33.1/cytoscape.min.js"></script>
-    <script th:src="@{/js/graph.js}"></script>
+
+    <!-- Graph, timeline and replay functionality -->
+    <script th:src="@{/js/graph.js(v=3)}"></script>
 
 </body>
-
 </html>
