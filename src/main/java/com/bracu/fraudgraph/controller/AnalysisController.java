@@ -1,13 +1,14 @@
 package com.bracu.fraudgraph.controller;
 
-import com.bracu.fraudgraph.service.ForwardingAnalysisService;
-import com.bracu.fraudgraph.service.TransferChainAnalysisService;
-import com.bracu.fraudgraph.service.CycleAnalysisService;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import com.bracu.fraudgraph.service.CycleAnalysisService;
+import com.bracu.fraudgraph.service.ForwardingAnalysisService;
+import com.bracu.fraudgraph.service.TransferChainAnalysisService;
+import com.bracu.fraudgraph.service.MultipleCounterpartyAnalysisService;
 
 @Controller
 public class AnalysisController {
@@ -15,16 +16,19 @@ public class AnalysisController {
     private final ForwardingAnalysisService forwardingService;
     private final TransferChainAnalysisService pathService;
     private final CycleAnalysisService cycleService;
+    private final MultipleCounterpartyAnalysisService counterpartyService;
 
-    public AnalysisController(
-            ForwardingAnalysisService forwardingService,
-            TransferChainAnalysisService pathService,
-            CycleAnalysisService cycleService
-    ) {
-        this.forwardingService = forwardingService;
-        this.pathService = pathService;
-        this.cycleService = cycleService;
-    }
+   public AnalysisController(
+        ForwardingAnalysisService forwardingService,
+        TransferChainAnalysisService pathService,
+        CycleAnalysisService cycleService,
+        MultipleCounterpartyAnalysisService counterpartyService
+) {
+    this.forwardingService = forwardingService;
+    this.pathService = pathService;
+    this.cycleService = cycleService;
+    this.counterpartyService = counterpartyService;
+}
 
     // F11: Time-Ordered Transfer Path
     @GetMapping("/analysis/paths")
@@ -92,5 +96,32 @@ public class AnalysisController {
 
         model.addAttribute("matches", matches);
         return "forwarding";
+    }
+
+    // F14: Multiple Counterparty Detection
+    @GetMapping("/analysis/counterparties")
+    public String counterparties(
+            @RequestParam(defaultValue = "3") int minCounterparties,
+            @RequestParam(defaultValue = "60") int windowMinutes,
+            Model model
+    ) {
+        model.addAttribute("minCounterparties", minCounterparties);
+        model.addAttribute("windowMinutes", windowMinutes);
+
+        if (minCounterparties <= 0 || windowMinutes <= 0) {
+            model.addAttribute(
+                    "error",
+                    "Counterparty threshold and time window must be positive numbers."
+            );
+            return "multiple-counterparty";
+        }
+
+        var matches = counterpartyService.run(
+                counterpartyService.demoSnapshot(),
+                counterpartyService.defaultRule(minCounterparties, windowMinutes)
+        );
+
+        model.addAttribute("matches", matches);
+        return "multiple-counterparty";
     }
 }
