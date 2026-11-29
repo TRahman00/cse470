@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F14 - Multiple Counterparty Detection | FraudGraph</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f6f5fb;
+            color: #27243a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        aside {
+            width: 250px;
+            flex-shrink: 0;
+            background: #ffffff;
+            border-right: 1px solid #e9e6f2;
+            padding: 30px 20px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #292342;
+            margin-bottom: 8px;
+        }
+
+        .brand span {
+            color: #7961cf;
+        }
+
+        .brand-sub {
+            color: #9993aa;
+            font-size: 10px;
+            letter-spacing: 1px;
+            margin-bottom: 42px;
+        }
+
+        .nav-label {
+            color: #a19bb1;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            margin: 25px 10px 12px;
+        }
+
+        nav a {
+            display: block;
+            text-decoration: none;
+            color: #716c82;
+            padding: 13px 12px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background: #f0edfb;
+            color: #7056c7;
+            font-weight: 600;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 38px 42px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topline {
+            color: #8068ce;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            color: #292342;
+            font-size: 29px;
+        }
+
+        .subtitle {
+            color: #898398;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status {
+            background: #eaf7ef;
+            color: #278452;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .card,
+        .panel {
+            background: #ffffff;
+            border: 1px solid #ebe8f3;
+            border-radius: 13px;
+            padding: 23px;
+            box-shadow: 0 3px 12px rgba(45, 35, 80, 0.035);
+        }
+
+        .card-label {
+            color: #928ca3;
+            font-size: 12px;
+            margin-bottom: 17px;
+        }
+
+        .card-value {
+            color: #342a59;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card-note {
+            color: #9993aa;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .panel {
+            margin-bottom: 22px;
+        }
+
+        .panel-heading {
+            color: #302949;
+            font-size: 17px;
+            font-weight: 650;
+            margin-bottom: 8px;
+        }
+
+        .panel-description {
+            color: #898398;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 23px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: end;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            display: block;
+            color: #625c73;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 220px;
+            background: #ffffff;
+            border: 1px solid #ded9eb;
+            color: #302949;
+            padding: 12px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #8068ce;
+            box-shadow: 0 0 0 3px rgba(128, 104, 206, 0.12);
+        }
+
+        button {
+            background: #7961cf;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 21px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #654bb9;
+        }
+
+        .error {
+            color: #b43e50;
+            background: #fff0f1;
+            border: 1px solid #f5d5da;
+            border-radius: 8px;
+            padding: 13px;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 850px;
+        }
+
+        th {
+            color: #898398;
+            background: #faf9fc;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            padding: 14px 12px;
+            border-bottom: 1px solid #efedf4;
+        }
+
+        td {
+            padding: 17px 12px;
+            border-bottom: 1px solid #efedf4;
+            color: #514b63;
+            font-size: 12px;
+            line-height: 1.6;
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .risk {
+            display: inline-block;
+            color: #a56b13;
+            background: #fff5df;
+            border: 1px solid #f3dfb4;
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .direction {
+            display: inline-block;
+            color: #7056c7;
+            background: #f0edfb;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 15px;
+            color: #898398;
+            font-size: 13px;
+        }
+
+        .footer {
+            color: #a19bad;
+            font-size: 11px;
+            text-align: center;
+            padding: 20px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1100px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 850px) {
+            .layout {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .brand-sub {
+                margin-bottom: 20px;
+            }
+
+            main {
+                padding: 22px 16px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside>
+        <div class="brand">Fraud<span>Graph</span></div>
+        <div class="brand-sub">FINANCIAL INTELLIGENCE PLATFORM</div>
+
+        <div class="nav-label">MAIN MENU</div>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/graph}">Transaction Graph</a>
+        </nav>
+
+        <div class="nav-label">DETECTION MODULES</div>
+        <nav>
+            <a th:href="@{/analysis/paths}">F11 - Transfer Paths</a>
+            <a th:href="@{/analysis/cycles}">F12 - Cycle Detection</a>
+            <a th:href="@{/analysis/forwarding}">F13 - Rapid Onward Transfer</a>
+            <a th:href="@{/analysis/counterparties}" class="active">
+                F14 - Multiple Counterparty
+            </a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="topbar">
+            <div>
+                <div class="topline">FRAUD DETECTION / F14</div>
+                <h1>Multiple Counterparty Detection</h1>
+                <p class="subtitle">
+                    Identify accounts sending funds to multiple distinct recipients
+                    or receiving funds from multiple distinct senders within a selected time window.
+                </p>
+            </div>
+
+            <div class="status">Detection Module</div>
+        </div>
+
+        <section class="cards">
+            <div class="card">
+                <div class="card-label">DETECTION RULE</div>
+                <div class="card-value">F14</div>
+                <div class="card-note">Multiple Counterparty Detection</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">MINIMUM COUNTERPARTIES</div>
+                <div class="card-value" th:text="${minCounterparties}">3</div>
+                <div class="card-note">Required distinct accounts</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">TIME WINDOW</div>
+                <div class="card-value">
+                    <span th:text="${windowMinutes}">60</span>
+                    <span style="font-size:14px;color:#9993aa">min</span>
+                </div>
+                <div class="card-note">Maximum observation window</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">PATTERNS DETECTED</div>
+                <div class="card-value"
+                     th:text="${matches != null ? #lists.size(matches) : 0}">
+                    0
+                </div>
+                <div class="card-note">Matching patterns requiring review</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">Detection Configuration</div>
+
+            <p class="panel-description">
+                Set the minimum number of unique counterparties and the time window
+                used to identify multiple-counterparty activity.
+                The default values are configurable demonstration settings.
+            </p>
+
+            <form method="get" action="/analysis/counterparties">
+                <div class="form-row">
+                    <div>
+                        <label for="minCounterparties">
+                            Minimum distinct counterparties
+                        </label>
+
+                        <input id="minCounterparties" type="number"
+                               name="minCounterparties" min="1" required
+                               th:value="${minCounterparties}">
+                    </div>
+
+                    <div>
+                        <label for="windowMinutes">
+                            Time window (minutes)
+                        </label>
+
+                        <input id="windowMinutes" type="number"
+                               name="windowMinutes" min="1" required
+                               th:value="${windowMinutes}">
+                    </div>
+
+                    <button type="submit">Run Detection</button>
+                </div>
+            </form>
+
+            <div class="error" th:if="${error}" th:text="${error}"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">Detection Results</div>
+
+            <p class="panel-description">
+                Accounts and transaction groups matching the F14 detection rule.
+                Each match represents activity involving distinct counterparties.
+            </p>
+
+            <div th:if="${matches != null and #lists.isEmpty(matches)}"
+                 class="empty">
+                <div style="font-size:28px;margin-bottom:12px;">&#10003;</div>
+                <strong>No matching patterns found</strong>
+                <p style="margin-top:8px;">
+                    No multiple-counterparty activity was detected
+                    for the selected configuration.
+                </p>
+            </div>
+
+            <div class="table-wrap"
+                 th:if="${matches != null and !#lists.isEmpty(matches)}">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Detection</th>
+                        <th>Rule Version</th>
+                        <th>Direction</th>
+                        <th>Transaction Evidence</th>
+                        <th>Explanation</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="m : ${matches}">
+                        <td>
+                            <span class="risk">Review required</span>
+                        </td>
+
+                        <td th:text="${m.ruleVersion}"></td>
+
+                        <td>
+                            <span class="direction"
+                                  th:text="${#strings.contains(m.explanation, 'sent to') ? 'OUTGOING' : 'INCOMING'}">
+                                OUTGOING
+                            </span>
+                        </td>
+
+                        <td style="color:#7056c7;font-weight:600"
+                            th:text="${#strings.listJoin(m.orderedTransactionIds, ' -> ')}">
+                        </td>
+
+                        <td th:text="${m.explanation}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="footer">
+            FraudGraph | F14 Multiple Counterparty Detection
+            <br>
+            Synthetic demonstration data only. A detected pattern requires
+            investigation and does not independently establish fraud.
+        </div>
+    </main>
+</div>
+</body>
+</html>
