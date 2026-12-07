@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Groups | MFS FraudGraph</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 30px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+        .container { max-width: 1100px; margin: auto; }
+        h1, h2, h3 { color: #fff; }
+        .subtitle, .muted { color: #9ca3af; }
+        .panel { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 22px; margin-bottom: 25px; }
+        label { display: block; color: #d1d5db; margin-top: 12px; }
+        input, textarea { width: 100%; padding: 11px; margin: 8px 0 15px; background: #111827; color: white; border: 1px solid #4b5563; border-radius: 6px; }
+        button, .link-button { display: inline-block; padding: 10px 16px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; text-decoration: none; }
+        .group { padding: 18px 0; border-bottom: 1px solid #374151; }
+        .group:last-child { border-bottom: 0; }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .top-link { color: #93c5fd; text-decoration: none; }
+        .pill { display: inline-block; background: #374151; padding: 5px 9px; border-radius: 20px; color: #d1d5db; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="/dashboard" class="top-link">← Back to Dashboard</a>
+    <h1>Alert Grouping</h1>
+    <p class="subtitle">Group separate alerts that share the same supporting transaction. Grouping does not merge or delete the original alerts.</p>
+
+    <p class="success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <section class="panel">
+        <h2>Create or Update an Alert Group</h2>
+        <p class="muted">Enter a supporting transaction ID. At least two existing alerts must reference that exact ID.</p>
+        <form th:action="@{/alerts/groups}" method="post">
+            <label for="supportingTransactionId">Supporting Transaction ID</label>
+            <input id="supportingTransactionId" name="supportingTransactionId"
+                   type="text" placeholder="Example: TXN-1001" required>
+            <label for="reason">Reason for Grouping</label>
+            <textarea id="reason" name="reason" rows="3"
+                      placeholder="Explain why these alerts are related through this transaction"
+                      required></textarea>
+            <button type="submit">Group Related Alerts</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Existing Alert Groups</h2>
+        <p class="muted" th:if="${#lists.isEmpty(groups)}">No alert groups have been created yet.</p>
+
+        <div class="group" th:each="group : ${groups}">
+            <h3>Supporting transaction:
+                <span th:text="${group.supportingTransactionId}">TXN-1001</span>
+            </h3>
+            <p th:text="${group.reason}">Grouping reason</p>
+            <p><span class="pill">
+                <span th:text="${#lists.size(group.alertIds)}">2</span> linked alerts
+            </span></p>
+            <a class="link-button"
+               th:href="@{/alerts/groups/{id}(id=${group.id})}">View Group and Original Alerts</a>
+        </div>
+    </section>
+</div>
+</body>
+</html>
