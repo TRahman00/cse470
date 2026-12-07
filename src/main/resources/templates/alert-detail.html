@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Details | MFS FraudGraph</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 30px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+        .container { max-width: 850px; margin: auto; }
+        .panel { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 24px; margin-top: 20px; }
+        h1, h2 { color: #fff; }
+        .field { padding: 12px 0; border-bottom: 1px solid #374151; }
+        .field:last-child { border-bottom: 0; }
+        .label { color: #9ca3af; display: block; margin-bottom: 5px; }
+        .link { color: #93c5fd; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="link" href="/alerts/groups">← Back to Alert Groups</a>
+    <h1>Original Alert Details</h1>
+    <section class="panel">
+        <div class="field"><span class="label">Alert ID</span><strong th:text="${alert.id}"></strong></div>
+        <div class="field"><span class="label">Detection Rule</span><strong th:text="${alert.ruleName}"></strong></div>
+        <div class="field"><span class="label">Rule ID</span><span th:text="${alert.ruleId}"></span></div>
+        <div class="field"><span class="label">Rule version snapshot</span><span th:text="${alert.ruleVersion}"></span></div>
+        <div class="field"><span class="label">Rule limit at alert creation</span><span th:text="${alert.ruleLimit}"></span></div>
+        <div class="field"><span class="label">Rule enabled at alert creation</span><span th:text="${alert.ruleEnabled}"></span></div>
+        <div class="field"><span class="label">Supporting transaction</span><span th:text="${alert.supportingTransactionId}"></span></div>
+        <div class="field"><span class="label">Reason</span><span th:text="${alert.reason}"></span></div>
+        <div class="field"><span class="label">Created at</span><span th:text="${alert.createdAt}"></span></div>
+    </section>
+</div>
+</body>
+</html>
