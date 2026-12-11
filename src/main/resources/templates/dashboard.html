@@ -148,14 +148,23 @@
             <div class="card">
                 <h3>Detection Rules</h3>
                 <p>Identify suspicious transaction patterns.</p>
+
                 <a th:href="@{/analysis/paths}">F11 – Transfer Paths</a>
                 <br>
+
                 <a th:href="@{/analysis/cycles}">F12 – Cycle Detection</a>
                 <br>
+
                 <a th:href="@{/analysis/forwarding}">F13 – Rapid Forwarding</a>
                 <br>
+
                 <a th:href="@{/analysis/counterparties}">
                     F14 – Multiple Counterparty Detection
+                </a>
+                <br>
+
+                <a th:href="@{/analysis/equal-value}">
+                    F15 – Repeated Equal-Value Transfers
                 </a>
             </div>
 
