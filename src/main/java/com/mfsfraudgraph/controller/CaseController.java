@@ -2,6 +2,7 @@ package com.mfsfraudgraph.controller;
 
 import com.mfsfraudgraph.model.InvestigationCase;
 import com.mfsfraudgraph.service.InvestigationCaseService;
+import com.mfsfraudgraph.service.ReviewEventService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -14,9 +15,12 @@ import java.util.List;
 public class CaseController {
 
     private final InvestigationCaseService caseService;
+    private final ReviewEventService reviewEventService;
 
-    public CaseController(InvestigationCaseService caseService) {
+    public CaseController(InvestigationCaseService caseService,
+                          ReviewEventService reviewEventService) {
         this.caseService = caseService;
+        this.reviewEventService = reviewEventService;
     }
 
     @GetMapping
@@ -31,6 +35,30 @@ public class CaseController {
         model.addAttribute("investigationCase", caseService.getCaseById(caseId));
         model.addAttribute("alerts", caseService.getAlertsForCase(caseId));
         return "case-detail";
+    }
+
+    @GetMapping("/{caseId}/history")
+    public String decisionHistory(@PathVariable String caseId, Model model) {
+        model.addAttribute("investigationCase", caseService.getCaseById(caseId));
+        model.addAttribute("reviewEvents", reviewEventService.getDecisionHistory(caseId));
+        return "history";
+    }
+
+    @PostMapping("/{caseId}/decisions")
+    public String recordDecision(@PathVariable String caseId,
+                                 @RequestParam String decision,
+                                 @RequestParam String reason,
+                                 @RequestParam String reviewer,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            reviewEventService.recordDecision(caseId, decision, reason, reviewer);
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Decision recorded. Earlier review history was preserved."
+            );
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/cases/" + caseId;
     }
 
     @PostMapping
