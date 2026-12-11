@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Decision History | MFS FraudGraph</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #0b1220; color: #e5e7eb; }
+        header { padding: 22px 5%; background: #111c2f; border-bottom: 1px solid #263449; }
+        main { max-width: 1050px; margin: 30px auto; padding: 0 20px; }
+        .panel { background: #111c2f; border: 1px solid #263449; border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+        h1, h2, h3 { color: #f8fafc; }
+        a { color: #93c5fd; }
+        .muted { color: #94a3b8; }
+        .decision { white-space: pre-wrap; }
+        .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .meta span { color: #94a3b8; display: block; font-size: 13px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>MFS FraudGraph</h1>
+    <div class="muted">Investigation Decision History</div>
+</header>
+<main>
+    <p><a th:href="@{/cases/{id}(id=${investigationCase.id})}">← Back to case</a></p>
+    <section class="panel">
+        <h2 th:text="${investigationCase.title}">Case title</h2>
+        <p class="muted">Case ID: <span th:text="${investigationCase.id}"></span></p>
+        <p class="muted">Every entry is retained as a separate review event. Entries are shown newest first.</p>
+    </section>
+
+    <p class="muted" th:if="${#lists.isEmpty(reviewEvents)}">No decisions have been recorded for this case yet.</p>
+
+    <article class="panel" th:each="event, iter : ${reviewEvents}">
+        <h3>
+            Review event
+            <span th:text="${reviewEvents.size() - iter.index}"></span>
+        </h3>
+        <div class="meta">
+            <div><span>Reviewer</span><strong th:text="${event.reviewer}"></strong></div>
+            <div><span>Recorded at</span><strong th:text="${event.recordedAt}"></strong></div>
+            <div><span>Event ID</span><strong th:text="${event.id}"></strong></div>
+        </div>
+        <h3>Decision / conclusion</h3>
+        <p class="decision" th:text="${event.decision}"></p>
+        <h3>Reason</h3>
+        <p class="decision" th:text="${event.reason}"></p>
+    </article>
+</main>
+</body>
+</html>
