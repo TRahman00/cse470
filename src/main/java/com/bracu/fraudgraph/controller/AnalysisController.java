@@ -1,3 +1,4 @@
+
 package com.bracu.fraudgraph.controller;
 
 import org.springframework.stereotype.Controller;
@@ -9,6 +10,7 @@ import com.bracu.fraudgraph.service.CycleAnalysisService;
 import com.bracu.fraudgraph.service.ForwardingAnalysisService;
 import com.bracu.fraudgraph.service.TransferChainAnalysisService;
 import com.bracu.fraudgraph.service.MultipleCounterpartyAnalysisService;
+import com.bracu.fraudgraph.service.RepeatedEqualValueAnalysisService;
 
 @Controller
 public class AnalysisController {
@@ -17,18 +19,21 @@ public class AnalysisController {
     private final TransferChainAnalysisService pathService;
     private final CycleAnalysisService cycleService;
     private final MultipleCounterpartyAnalysisService counterpartyService;
+    private final RepeatedEqualValueAnalysisService equalValueService;
 
-   public AnalysisController(
-        ForwardingAnalysisService forwardingService,
-        TransferChainAnalysisService pathService,
-        CycleAnalysisService cycleService,
-        MultipleCounterpartyAnalysisService counterpartyService
-) {
-    this.forwardingService = forwardingService;
-    this.pathService = pathService;
-    this.cycleService = cycleService;
-    this.counterpartyService = counterpartyService;
-}
+    public AnalysisController(
+            ForwardingAnalysisService forwardingService,
+            TransferChainAnalysisService pathService,
+            CycleAnalysisService cycleService,
+            MultipleCounterpartyAnalysisService counterpartyService,
+            RepeatedEqualValueAnalysisService equalValueService
+    ) {
+        this.forwardingService = forwardingService;
+        this.pathService = pathService;
+        this.cycleService = cycleService;
+        this.counterpartyService = counterpartyService;
+        this.equalValueService = equalValueService;
+    }
 
     // F11: Time-Ordered Transfer Path
     @GetMapping("/analysis/paths")
@@ -41,7 +46,8 @@ public class AnalysisController {
         model.addAttribute("maxDurationMinutes", maxDurationMinutes);
 
         if (maxHops <= 0 || maxDurationMinutes <= 0) {
-            model.addAttribute("error", "Hop limit and time limit must be positive numbers.");
+            model.addAttribute("error",
+                    "Hop limit and time limit must be positive numbers.");
             return "transfer-paths";
         }
 
@@ -63,7 +69,8 @@ public class AnalysisController {
         model.addAttribute("maxDurationMinutes", maxDurationMinutes);
 
         if (maxDurationMinutes <= 0) {
-            model.addAttribute("error", "Time limit must be a positive number of minutes.");
+            model.addAttribute("error",
+                    "Time limit must be a positive number of minutes.");
             return "transfer-cycles";
         }
 
@@ -85,7 +92,8 @@ public class AnalysisController {
         model.addAttribute("maxGapMinutes", maxGapMinutes);
 
         if (maxGapMinutes <= 0) {
-            model.addAttribute("error", "Time limit must be a positive number of minutes.");
+            model.addAttribute("error",
+                    "Time limit must be a positive number of minutes.");
             return "forwarding";
         }
 
@@ -109,10 +117,8 @@ public class AnalysisController {
         model.addAttribute("windowMinutes", windowMinutes);
 
         if (minCounterparties <= 0 || windowMinutes <= 0) {
-            model.addAttribute(
-                    "error",
-                    "Counterparty threshold and time window must be positive numbers."
-            );
+            model.addAttribute("error",
+                    "Counterparty threshold and time window must be positive numbers.");
             return "multiple-counterparty";
         }
 
@@ -123,5 +129,32 @@ public class AnalysisController {
 
         model.addAttribute("matches", matches);
         return "multiple-counterparty";
+    }
+
+    // F15: Repeated Equal-Value Transfer Detection
+    @GetMapping("/analysis/equal-value")
+    public String equalValue(
+            @RequestParam(defaultValue = "3") int minTransfers,
+            @RequestParam(defaultValue = "60") int windowMinutes,
+            Model model
+    ) {
+        model.addAttribute("minTransfers", minTransfers);
+        model.addAttribute("windowMinutes", windowMinutes);
+
+        if (minTransfers <= 0 || windowMinutes <= 0) {
+            model.addAttribute(
+                    "error",
+                    "Minimum transfers and time window must be positive numbers."
+            );
+            return "repeated-equal-value";
+        }
+
+        var matches = equalValueService.run(
+                equalValueService.demoSnapshot(),
+                equalValueService.defaultRule(minTransfers, windowMinutes)
+        );
+
+        model.addAttribute("matches", matches);
+        return "repeated-equal-value";
     }
 }
