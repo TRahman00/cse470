@@ -27,4 +27,9 @@ public class PageController {
         return "graph";
     }
 
+    @GetMapping("/compare")
+    public String comparisonPage() {
+        return "comparison";
+    }
+
 }
