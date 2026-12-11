@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Investigation Cases | MFS FraudGraph</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #0b1220; color: #e5e7eb; }
+        header { padding: 22px 5%; background: #111c2f; border-bottom: 1px solid #263449; }
+        main { max-width: 1150px; margin: 30px auto; padding: 0 20px; }
+        h1, h2 { color: #f8fafc; }
+        .panel { background: #111c2f; border: 1px solid #263449; border-radius: 12px; padding: 22px; margin-bottom: 24px; }
+        label { display: block; margin: 13px 0 6px; color: #cbd5e1; }
+        input, textarea, select { width: 100%; padding: 11px; color: #f8fafc; background: #0b1220; border: 1px solid #3a4b63; border-radius: 7px; }
+        select[multiple] { min-height: 150px; }
+        button, .link { display: inline-block; background: #2563eb; color: white; padding: 10px 15px; border: 0; border-radius: 7px; text-decoration: none; cursor: pointer; margin-top: 14px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #263449; }
+        th { color: #93c5fd; }
+        a { color: #93c5fd; }
+        .muted { color: #94a3b8; }
+        .success { color: #86efac; margin-bottom: 12px; }
+        .error { color: #fca5a5; margin-bottom: 12px; }
+        .status { display: inline-block; padding: 4px 9px; border-radius: 20px; background: #263449; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>MFS FraudGraph</h1>
+    <div class="muted">Investigation Case Management</div>
+</header>
+<main>
+    <p><a href="/alerts/groups">← Alert groups</a></p>
+    <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+    <section class="panel">
+        <h2>Create an investigation case</h2>
+        <p class="muted">Choose one or more existing alerts and assign a reviewer.</p>
+        <form th:action="@{/cases}" method="post">
+            <label for="title">Case title</label>
+            <input id="title" name="title" required maxlength="150" placeholder="e.g. Review of linked transfer alerts">
+
+            <label for="description">Description (optional)</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+
+            <label for="alertIds">Alerts (hold Ctrl to select more than one)</label>
+            <select id="alertIds" name="alertIds" multiple required>
+                <option th:each="alert : ${alerts}"
+                        th:value="${alert.id}"
+                        th:text="${alert.id + ' — ' + alert.ruleName + ' — ' + alert.supportingTransactionId}">
+                </option>
+            </select>
+
+            <label for="assignedReviewer">Assigned reviewer</label>
+            <input id="assignedReviewer" name="assignedReviewer" required placeholder="Reviewer username or name">
+            <button type="submit">Create case</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Investigation cases</h2>
+        <p class="muted" th:if="${#lists.isEmpty(cases)}">No investigation cases have been created yet.</p>
+        <table th:unless="${#lists.isEmpty(cases)}">
+            <thead><tr><th>Case</th><th>Reviewer</th><th>Alerts</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${cases}">
+                <td><a th:href="@{/cases/{id}(id=${item.id})}" th:text="${item.title}"></a></td>
+                <td th:text="${item.assignedReviewer}"></td>
+                <td th:text="${#lists.size(item.alertIds)}"></td>
+                <td><span class="status" th:text="${item.status}"></span></td>
+                <td th:text="${item.createdAt}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

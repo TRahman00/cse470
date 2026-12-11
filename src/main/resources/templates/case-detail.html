@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Case Details | MFS FraudGraph</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #0b1220; color: #e5e7eb; }
+        header { padding: 22px 5%; background: #111c2f; border-bottom: 1px solid #263449; }
+        main { max-width: 1050px; margin: 30px auto; padding: 0 20px; }
+        .panel { background: #111c2f; border: 1px solid #263449; border-radius: 12px; padding: 22px; margin-bottom: 22px; }
+        h1, h2 { color: #f8fafc; }
+        label { display: block; margin: 13px 0 6px; color: #cbd5e1; }
+        input, select, textarea { width: 100%; padding: 11px; color: #f8fafc; background: #0b1220; border: 1px solid #3a4b63; border-radius: 7px; }
+        button { background: #2563eb; color: white; padding: 10px 15px; border: 0; border-radius: 7px; cursor: pointer; margin-top: 12px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #263449; }
+        th { color: #93c5fd; }
+        a { color: #93c5fd; }
+        .muted { color: #94a3b8; }
+        .success { color: #86efac; }
+        .error { color: #fca5a5; }
+        .status { display: inline-block; padding: 5px 10px; background: #263449; border-radius: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>MFS FraudGraph</h1>
+    <div class="muted">Investigation Case Details</div>
+</header>
+<main>
+    <p><a href="/cases">← All investigation cases</a></p>
+    <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+    <section class="panel">
+        <h2 th:text="${investigationCase.title}">Case title</h2>
+        <div class="grid">
+            <div><span class="muted">Case ID</span><p th:text="${investigationCase.id}"></p></div>
+            <div><span class="muted">Status</span><p><span class="status" th:text="${investigationCase.status}"></span></p></div>
+            <div><span class="muted">Assigned reviewer</span><p th:text="${investigationCase.assignedReviewer}"></p></div>
+            <div><span class="muted">Created</span><p th:text="${investigationCase.createdAt}"></p></div>
+        </div>
+        <p th:text="${investigationCase.description}"></p>
+        <div th:if="${investigationCase.status == 'Closed'}">
+            <h3>Closure reason</h3>
+            <p th:text="${investigationCase.closureReason}"></p>
+            <p class="muted" th:text="${investigationCase.closedAt}"></p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Alerts in this case</h2>
+        <p class="muted" th:if="${#lists.isEmpty(alerts)}">No linked alerts were found.</p>
+        <table th:unless="${#lists.isEmpty(alerts)}">
+            <thead><tr><th>Alert ID</th><th>Rule</th><th>Rule version</th><th>Supporting transaction</th><th>Reason</th></tr></thead>
+            <tbody>
+            <tr th:each="alert : ${alerts}">
+                <td th:text="${alert.id}"></td>
+                <td th:text="${alert.ruleName}"></td>
+                <td th:text="${alert.ruleVersion}"></td>
+                <td th:text="${alert.supportingTransactionId}"></td>
+                <td th:text="${alert.reason}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="panel" th:if="${investigationCase.status != 'Closed'}">
+        <h2>Assign or change reviewer</h2>
+        <form th:action="@{/cases/{id}/assign(id=${investigationCase.id})}" method="post">
+            <label for="assignedReviewer">Reviewer</label>
+            <input id="assignedReviewer" name="assignedReviewer" required
+                   th:value="${investigationCase.assignedReviewer}">
+            <button type="submit">Save reviewer</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${investigationCase.status == 'Open'}">
+        <h2>Move case to Under Review</h2>
+        <form th:action="@{/cases/{id}/status(id=${investigationCase.id})}" method="post">
+            <input type="hidden" name="status" value="Under Review">
+            <button type="submit">Start review</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${investigationCase.status == 'Under Review'}">
+        <h2>Close case</h2>
+        <p class="muted">A closure reason is required. The case cannot be closed with an empty reason.</p>
+        <form th:action="@{/cases/{id}/status(id=${investigationCase.id})}" method="post">
+            <input type="hidden" name="status" value="Closed">
+            <label for="closureReason">Closure reason</label>
+            <textarea id="closureReason" name="closureReason" rows="4" required
+                      placeholder="Explain the investigation outcome and why the case is being closed."></textarea>
+            <button type="submit">Close case</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
