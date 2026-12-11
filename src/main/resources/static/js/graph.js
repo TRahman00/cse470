@@ -213,6 +213,7 @@ cy.on("tap", "node", function(event) {
 
     // Update the F07 timeline
     showAccountTimeline(account.id);
+    showConnectedAccounts(account.id);
 });
 
 cy.on("tap", "edge", function(event) {
@@ -549,3 +550,157 @@ replayPattern.addEventListener("change", function() {
 
 // Initialize the replay interface
 updateReplayDisplay();
+
+
+// ==================================================
+// F08: CONNECTED ACCOUNTS EXPLORATION
+// ==================================================
+
+function showConnectedAccounts(accountId) {
+    const container = document.getElementById("connectedAccounts");
+    const subtitle = document.getElementById("connectedSubtitle");
+
+    if (!container || !subtitle) {
+        return;
+    }
+
+    const connections = new Map();
+
+    // Find transactions involving the selected account
+    cy.edges().forEach(function(edge) {
+        const transaction = edge.data();
+
+        const outgoing = transaction.source === accountId;
+        const incoming = transaction.target === accountId;
+
+        if (!outgoing && !incoming) {
+            return;
+        }
+
+        const otherId = outgoing
+            ? transaction.target
+            : transaction.source;
+
+        if (!connections.has(otherId)) {
+            connections.set(otherId, {
+                incoming: 0,
+                outgoing: 0,
+                transactions: []
+            });
+        }
+
+        const connection = connections.get(otherId);
+
+        if (outgoing) {
+            connection.outgoing++;
+        } else {
+            connection.incoming++;
+        }
+
+        connection.transactions.push({
+            id: transaction.id,
+            time: transaction.time,
+            amount: transaction.amount,
+            direction: outgoing ? "Outgoing" : "Incoming"
+        });
+    });
+
+    // Clear previous account information
+    container.replaceChildren();
+
+    subtitle.textContent =
+        "Account " + accountId + " has " +
+        connections.size + " directly connected account(s).";
+
+    if (connections.size === 0) {
+        const empty = document.createElement("p");
+        empty.className = "timeline-empty";
+        empty.textContent = "No connected accounts found.";
+        container.appendChild(empty);
+        return;
+    }
+
+    // Display connected accounts in alphabetical order
+    const sortedConnections = Array.from(connections.entries())
+        .sort(function(a, b) {
+            return a[0].localeCompare(b[0]);
+        });
+
+    sortedConnections.forEach(function([otherId, connection]) {
+        const otherAccount = cy.getElementById(otherId).data();
+
+        const card = document.createElement("div");
+        card.className = "timeline-entry";
+        card.style.marginBottom = "12px";
+
+// Allow investigators to explore a connected account
+card.style.cursor = "pointer";
+card.tabIndex = 0;
+card.setAttribute("role", "button");
+card.setAttribute(
+    "aria-label",
+    "Explore connected account " + otherId
+);
+
+function openConnectedAccount() {
+    const selectedAccount = cy.getElementById(otherId);
+
+    cy.elements().unselect();
+    selectedAccount.select();
+
+    details.textContent =
+        "Account: " + otherId +
+        " | Provider: " + otherAccount.provider;
+
+    showAccountTimeline(otherId);
+    showConnectedAccounts(otherId);
+}
+
+card.addEventListener("click", openConnectedAccount);
+
+card.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openConnectedAccount();
+    }
+});
+
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            "Account " + otherId +
+            " (" + otherAccount.provider + ")";
+
+        const summary = document.createElement("p");
+        summary.textContent =
+            "Incoming: " + connection.incoming +
+            " | Outgoing: " + connection.outgoing +
+            " | Total transactions: " +
+            connection.transactions.length;
+
+        card.appendChild(heading);
+        card.appendChild(summary);
+
+        connection.transactions.sort(function(a, b) {
+            return a.time.localeCompare(b.time) ||
+                   a.id.localeCompare(b.id);
+        });
+
+        connection.transactions.forEach(function(transaction) {
+            const item = document.createElement("p");
+
+            item.textContent =
+                transaction.time +
+                " | " + transaction.id +
+                " | " + transaction.direction +
+                " | Tk " +
+                transaction.amount.toLocaleString("en-BD");
+
+            item.style.marginTop = "8px";
+
+            card.appendChild(item);
+        });
+
+        container.appendChild(card);
+    });
+}
