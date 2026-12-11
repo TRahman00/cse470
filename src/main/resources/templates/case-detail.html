@@ -49,6 +49,7 @@
             <p th:text="${investigationCase.closureReason}"></p>
             <p class="muted" th:text="${investigationCase.closedAt}"></p>
         </div>
+        <p><a th:href="@{/cases/{id}/history(id=${investigationCase.id})}">View complete decision history</a></p>
     </section>
 
     <section class="panel">
@@ -66,6 +67,24 @@
             </tr>
             </tbody>
         </table>
+    </section>
+
+    <section class="panel">
+        <h2>Record an investigation decision</h2>
+        <p class="muted">Each submission is saved as a new history entry. Earlier decisions are retained, including when the conclusion changes.</p>
+        <form th:action="@{/cases/{id}/decisions(id=${investigationCase.id})}" method="post">
+            <label for="decision">Decision / conclusion</label>
+            <textarea id="decision" name="decision" rows="3" required
+                      placeholder="Example: Suspicious activity is likely; escalate for further review."></textarea>
+            <label for="reason">Reason supporting this decision</label>
+            <textarea id="reason" name="reason" rows="4" required
+                      placeholder="Explain the evidence and reasoning."></textarea>
+            <label for="reviewer">Reviewer</label>
+            <input id="reviewer" name="reviewer" required
+                   th:value="${investigationCase.assignedReviewer}"
+                   placeholder="Reviewer name or username">
+            <button type="submit">Save decision to history</button>
+        </form>
     </section>
 
     <section class="panel" th:if="${investigationCase.status != 'Closed'}">
