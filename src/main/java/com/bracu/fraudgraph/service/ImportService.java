@@ -93,7 +93,8 @@ public class ImportService {
             Transaction transaction = toTransaction(row);
             Transaction earlier = goodRows.get(transaction.getTransactionId());
             if (earlier == null) {
-                goodRows.put(transaction.getTransactionId(), transaction);   // first time we see this ID
+                goodRows.put(transaction.getTransactionId(), transaction);  
+                 // first time we see this ID
             } else if (earlier.sameDetailsAs(transaction)) {
                 skippedDuplicates++;                                          // exact repeat: ignore it
             } else {
@@ -180,9 +181,9 @@ public class ImportService {
     private static Transaction toTransaction(Map<String, String> row) {
         Transaction t = new Transaction();
         t.setTransactionId(row.get("transactionId"));
-        t.setSenderProvider(row.get("senderProvider"));
+        t.setSenderProvider(row.get("senderProvider").toUpperCase());
         t.setSenderAccountId(row.get("senderAccountId"));
-        t.setReceiverProvider(row.get("receiverProvider"));
+        t.setReceiverProvider(row.get("receiverProvider").toUpperCase());
         t.setReceiverAccountId(row.get("receiverAccountId"));
         t.setAmount(new BigDecimal(row.get("amount")));
         t.setOccurredAt(LocalDateTime.parse(row.get("timestamp")));

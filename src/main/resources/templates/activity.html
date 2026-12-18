@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Activity comparison</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<p><a th:href="@{/imports}">Import</a> | <a th:href="@{/accounts}">Account transfers</a> |
+   <a th:href="@{/activity}">Activity comparison</a></p>
+
+<h1>Activity comparison</h1>
+<p class="muted">Compares an account's transfers (sent and received) in the recent period
+    with the equally long period right before it.</p>
+
+<p th:if="${snapshots.isEmpty()}" class="error">
+    No dataset yet. <a th:href="@{/imports}">Import a CSV file</a> first.
+</p>
+
+<form th:unless="${snapshots.isEmpty()}" th:action="@{/activity}" method="get">
+    <p>Dataset:
+        <select name="snapshotId">
+            <option th:each="s : ${snapshots}" th:value="${s.id}"
+                    th:text="'Version ' + ${s.version} + ' - ' + ${s.fileName}"
+                    th:selected="${s.id == snapshotId}"></option>
+        </select>
+    </p>
+    <p>Provider:
+        <select name="provider">
+            <option value="BKASH" th:selected="${provider == 'BKASH'}">BKASH</option>
+            <option value="NAGAD" th:selected="${provider == 'NAGAD'}">NAGAD</option>
+            <option value="ROCKET" th:selected="${provider == 'ROCKET'}">ROCKET</option>
+        </select>
+        Account ID: <input type="text" name="accountId" th:value="${accountId}" required>
+    </p>
+    <p>Period length (days): <input type="number" name="periodDays" min="1" max="365"
+                                    th:value="${periodDays != null} ? ${periodDays} : 7">
+       Recent period ends on: <input type="date" name="recentEnd" th:value="${recentEnd}">
+       <span class="muted">(empty = newest transaction)</span>
+       <button type="submit">Compare</button>
+    </p>
+</form>
+
+<div th:if="${activity != null}">
+    <h2>Result</h2>
+    <table>
+        <tr><th>Period</th><th>From</th><th>To</th><th>Transactions</th><th>Total amount (BDT)</th></tr>
+        <tr th:with="e=${activity.earlier()}">
+            <td>Earlier</td>
+            <td th:text="${e.start()}"></td><td th:text="${e.end()}"></td>
+            <td th:text="${e.count()}"></td><td th:text="${e.totalAmount()}"></td>
+        </tr>
+        <tr th:with="r=${activity.recent()}">
+            <td>Recent</td>
+            <td th:text="${r.start()}"></td><td th:text="${r.end()}"></td>
+            <td th:text="${r.count()}"></td><td th:text="${r.totalAmount()}"></td>
+        </tr>
+    </table>
+    <p th:if="${activity.enoughData()}" class="message" th:text="${activity.note()}"></p>
+    <p th:unless="${activity.enoughData()}" class="error" th:text="${activity.note()}"></p>
+</div>
+</body>
+</html>
