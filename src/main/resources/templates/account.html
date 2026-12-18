@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Account transfers</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<p><a th:href="@{/imports}">Import</a> | <a th:href="@{/accounts}">Account transfers</a> |
+   <a th:href="@{/activity}">Activity comparison</a></p>
+
+<h1>Account transfers</h1>
+
+<p th:if="${snapshots.isEmpty()}" class="error">
+    No dataset yet. <a th:href="@{/imports}">Import a CSV file</a> first.
+</p>
+
+<form th:unless="${snapshots.isEmpty()}" th:action="@{/accounts}" method="get">
+    <p>Dataset:
+        <select name="snapshotId">
+            <option th:each="s : ${snapshots}" th:value="${s.id}"
+                    th:text="'Version ' + ${s.version} + ' - ' + ${s.fileName}"
+                    th:selected="${s.id == snapshotId}"></option>
+        </select>
+    </p>
+    <p>Provider:
+        <select name="provider">
+            <option value="BKASH" th:selected="${provider == 'BKASH'}">BKASH</option>
+            <option value="NAGAD" th:selected="${provider == 'NAGAD'}">NAGAD</option>
+            <option value="ROCKET" th:selected="${provider == 'ROCKET'}">ROCKET</option>
+        </select>
+        Account ID: <input type="text" name="accountId" th:value="${accountId}" required>
+    </p>
+    <p>Show:
+        <select name="direction">
+            <option value="ALL" th:selected="${direction == 'ALL'}">All transfers</option>
+            <option value="INCOMING" th:selected="${direction == 'INCOMING'}">Incoming only</option>
+            <option value="OUTGOING" th:selected="${direction == 'OUTGOING'}">Outgoing only</option>
+        </select>
+        From: <input type="date" name="from" th:value="${from}">
+        To: <input type="date" name="to" th:value="${to}">
+        <button type="submit">Search</button>
+    </p>
+</form>
+
+<div th:if="${transfers != null}">
+    <h2>Result</h2>
+    <p th:if="${transfers.isEmpty()}" class="error">No transfers found for this account with these filters.</p>
+    <p th:unless="${transfers.isEmpty()}"
+       th:text="${provider.toUpperCase()} + ':' + ${accountId} + ' - ' + ${transfers.size()} + ' transfer(s)'"></p>
+    <table th:unless="${transfers.isEmpty()}">
+        <tr><th>Direction</th><th>Transaction ID</th><th>From</th><th>To</th>
+            <th>Amount (BDT)</th><th>Time</th><th>Status</th></tr>
+        <tr th:each="row : ${transfers}" th:with="t=${row.transaction()}">
+            <td th:text="${row.direction()}"></td>
+            <td th:text="${t.transactionId}"></td>
+            <td th:text="${t.senderProvider} + ':' + ${t.senderAccountId}"></td>
+            <td th:text="${t.receiverProvider} + ':' + ${t.receiverAccountId}"></td>
+            <td th:text="${t.amount}"></td>
+            <td th:text="${#temporals.format(t.occurredAt, 'dd MMM yyyy HH:mm')}"></td>
+            <td th:text="${t.status}"></td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>
