@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Case export</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<p><a th:href="@{/imports}">Import</a> | <a th:href="@{/accounts}">Account transfers</a> |
+   <a th:href="@{/activity}">Activity comparison</a> | <a th:href="@{/export}">Case export</a> |
+   <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit">Log out</button></form></p>
+
+<h1>Case export</h1>
+<p class="muted">Saves a summary of a case: its alerts, the rule version each alert used,
+    the supporting transaction IDs and the decision history. The saved report never changes,
+    even if the case or the rules change later.</p>
+
+<h2>Cases</h2>
+<p th:if="${cases.isEmpty()}" class="error">
+    No investigation cases found. Cases are created from alerts (F19).
+</p>
+<table th:unless="${cases.isEmpty()}">
+    <tr><th>Title</th><th>Status</th><th>Reviewer</th><th>Alerts</th><th>Created</th><th></th></tr>
+    <tr th:each="c : ${cases}">
+        <td th:text="${c.title}"></td>
+        <td th:text="${c.status}"></td>
+        <td th:text="${c.assignedReviewer}"></td>
+        <td th:text="${c.alertIds != null ? c.alertIds.size() : 0}"></td>
+        <td th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy HH:mm')}"></td>
+        <td>
+            <form th:action="@{/export/cases/{id}(id=${c.id})}" method="post">
+                <button type="submit">Export</button>
+            </form>
+        </td>
+    </tr>
+</table>
+
+<h2>Saved exports</h2>
+<p th:if="${exports.isEmpty()}" class="muted">Nothing exported yet.</p>
+<table th:unless="${exports.isEmpty()}">
+    <tr><th>Generated</th><th>Case</th><th>By</th><th>Report</th></tr>
+    <tr th:each="e : ${exports}">
+        <td th:text="${#temporals.format(e.generatedAt, 'dd MMM yyyy HH:mm:ss')}"></td>
+        <td th:text="${e.caseTitle}"></td>
+        <td th:text="${e.generatedBy}"></td>
+        <td><a th:href="@{/export/{id}(id=${e.id})}">View</a> |
+            <a th:href="@{/export/{id}/download(id=${e.id})}">Download</a></td>
+    </tr>
+</table>
+</body>
+</html>

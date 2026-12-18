@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>MFS FraudGraph – Import a CSV dataset</h1>
-<p><a th:href="@{/accounts}">Account transfers</a> | <a th:href="@{/activity}">Activity comparison</a></p>
+<p><a th:href="@{/accounts}">Account transfers</a> | <a th:href="@{/activity}">Activity comparison</a> | <a th:href="@{/export}">Case export</a></p>
 <p th:if="${error}" class="error" th:text="${error}"></p>
 
 <form th:action="@{/imports}" method="post" enctype="multipart/form-data">

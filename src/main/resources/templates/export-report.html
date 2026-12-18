@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Case report</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<p><a th:href="@{/export}">Back to case export</a></p>
+
+<h1>Saved case report</h1>
+<p>
+    <a th:href="@{/export/{id}/download(id=${export.id})}">Download as .txt</a>
+</p>
+<p class="muted">
+    Saved <span th:text="${#temporals.format(export.generatedAt, 'dd MMM yyyy HH:mm:ss')}"></span>
+    by <span th:text="${export.generatedBy}"></span>.
+    SHA-256 of the file: <code th:text="${export.reportSha256}"></code>
+</p>
+
+<pre th:text="${export.reportText}"></pre>
+</body>
+</html>

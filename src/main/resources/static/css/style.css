@@ -7,3 +7,5 @@ th { background: #f0f0f0; }
 .error { background: #fde2e2; padding: 10px; }
 .message { background: #e2effd; padding: 10px; }
 .muted { color: #666; }
+pre { white-space: pre-wrap; background: #f7f7f7; border: 1px solid #ccc; padding: 12px; font-size: 13px; }
+code { word-break: break-all; }
