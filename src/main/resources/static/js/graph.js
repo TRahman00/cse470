@@ -1,4 +1,16 @@
 
+// ==================================================
+// MFS FRAUDGRAPH
+// F06: Interactive Transaction Network
+// F07: Account-Centered Transaction Timeline
+// F09: Transaction Pattern Replay
+// ==================================================
+
+
+// ==================================================
+// F06: INTERACTIVE TRANSACTION NETWORK
+// ==================================================
+
 const cy = cytoscape({
     container: document.getElementById("transactionGraph"),
 
@@ -73,7 +85,7 @@ const cy = cytoscape({
     ],
 
     style: [
-        // Default account styling
+        // Default account style
         {
             selector: "node",
             style: {
@@ -92,7 +104,7 @@ const cy = cytoscape({
             }
         },
 
-        // bKash accounts
+        // bKash
         {
             selector: 'node[provider = "bKash"]',
             style: {
@@ -102,7 +114,7 @@ const cy = cytoscape({
             }
         },
 
-        // Nagad accounts
+        // Nagad
         {
             selector: 'node[provider = "Nagad"]',
             style: {
@@ -112,7 +124,7 @@ const cy = cytoscape({
             }
         },
 
-        // Rocket accounts
+        // Rocket
         {
             selector: 'node[provider = "Rocket"]',
             style: {
@@ -122,7 +134,7 @@ const cy = cytoscape({
             }
         },
 
-        // Transaction connections
+        // Transaction arrows
         {
             selector: "edge",
             style: {
@@ -137,7 +149,7 @@ const cy = cytoscape({
             }
         },
 
-        // Selected account or transaction
+        // Selected elements
         {
             selector: ":selected",
             style: {
@@ -145,6 +157,36 @@ const cy = cytoscape({
                 "border-width": 5,
                 "line-color": "#d62991",
                 "target-arrow-color": "#d62991"
+            }
+        },
+
+        // F09: Previously replayed transactions
+        {
+            selector: "edge.replay-completed",
+            style: {
+                "line-color": "#35BB83",
+                "target-arrow-color": "#35BB83",
+                "width": 4
+            }
+        },
+
+        // F09: Currently replayed transaction
+        {
+            selector: "edge.replay-active",
+            style: {
+                "line-color": "#E92D85",
+                "target-arrow-color": "#E92D85",
+                "width": 7,
+                "z-index": 999
+            }
+        },
+
+        // F09: Accounts involved in current transaction
+        {
+            selector: "node.replay-active",
+            style: {
+                "border-color": "#35BB83",
+                "border-width": 7
             }
         }
     ],
@@ -157,16 +199,22 @@ const cy = cytoscape({
 
 const details = document.getElementById("graphDetails");
 
-// Display selected account details
+
+// ==================================================
+// F06: ACCOUNT AND TRANSACTION DETAILS
+// ==================================================
+
 cy.on("tap", "node", function(event) {
     const account = event.target.data();
 
     details.textContent =
         "Account: " + account.id +
         " | Provider: " + account.provider;
+
+    // Update the F07 timeline
+    showAccountTimeline(account.id);
 });
 
-// Display selected transaction details
 cy.on("tap", "edge", function(event) {
     const transaction = event.target.data();
 
@@ -177,3 +225,327 @@ cy.on("tap", "edge", function(event) {
         " | Amount: Tk " + transaction.amount +
         " | Time: " + transaction.time;
 });
+
+
+// ==================================================
+// F07: ACCOUNT-CENTERED TRANSACTION TIMELINE
+// ==================================================
+
+function showAccountTimeline(accountId) {
+    const timeline = document.getElementById("accountTimeline");
+    const subtitle = document.getElementById("timelineSubtitle");
+
+    const account = cy.getElementById(accountId).data();
+
+    subtitle.textContent =
+        "Transaction history for Account " + accountId +
+        " (" + account.provider + ")";
+
+    // Find incoming and outgoing transactions
+    const transactions = [];
+
+    cy.edges().forEach(function(edge) {
+        const transaction = edge.data();
+
+        if (
+            transaction.source === accountId ||
+            transaction.target === accountId
+        ) {
+            transactions.push(transaction);
+        }
+    });
+
+    // Sort by time and use transaction ID to break ties
+    transactions.sort(function(a, b) {
+        const timeComparison = a.time.localeCompare(b.time);
+
+        return timeComparison !== 0
+            ? timeComparison
+            : a.id.localeCompare(b.id);
+    });
+
+    // Remove previous timeline entries
+    timeline.replaceChildren();
+
+    // Empty account history
+    if (transactions.length === 0) {
+        const empty = document.createElement("p");
+
+        empty.className = "timeline-empty";
+        empty.textContent =
+            "No transactions found for this account.";
+
+        timeline.appendChild(empty);
+        return;
+    }
+
+    // Create transaction cards
+    transactions.forEach(function(transaction) {
+        const outgoing = transaction.source === accountId;
+
+        const direction = outgoing
+            ? "Outgoing"
+            : "Incoming";
+
+        const otherAccountId = outgoing
+            ? transaction.target
+            : transaction.source;
+
+        const otherAccount = cy.getElementById(otherAccountId);
+        const otherProvider = otherAccount.data("provider");
+
+        const entry = document.createElement("div");
+        entry.className = "timeline-entry";
+
+        // Apply transaction direction styling
+        if (outgoing) {
+            entry.classList.add("timeline-outgoing");
+        } else {
+            entry.classList.add("timeline-incoming");
+        }
+
+        const heading = document.createElement("strong");
+
+        heading.textContent =
+            transaction.time + " | " +
+            transaction.id + " | " +
+            direction;
+
+        const description = document.createElement("p");
+
+        description.textContent =
+            "Account " + transaction.source +
+            " → Account " + transaction.target +
+            " | Tk " +
+            transaction.amount.toLocaleString("en-BD") +
+            " | Connected account: " +
+            otherAccountId +
+            " (" + otherProvider + ")";
+
+        entry.appendChild(heading);
+        entry.appendChild(description);
+
+        timeline.appendChild(entry);
+    });
+}
+
+
+// ==================================================
+// F09: TRANSACTION PATTERN REPLAY
+// ==================================================
+
+// Predefined sequences for the current simulated dataset
+const replaySequences = {
+    cycle: ["T001", "T002", "T003"],
+    all: ["T001", "T002", "T003", "T004"]
+};
+
+// Replay interface elements
+const replayPattern = document.getElementById("replayPattern");
+const replayPrevious = document.getElementById("replayPrevious");
+const replayPlay = document.getElementById("replayPlay");
+const replayPause = document.getElementById("replayPause");
+const replayNext = document.getElementById("replayNext");
+const replayReset = document.getElementById("replayReset");
+
+const replayProgress = document.getElementById("replayProgress");
+const replayDetails = document.getElementById("replayDetails");
+
+// -1 means no transaction has been replayed yet
+let replayIndex = -1;
+
+// Timer used for automatic playback
+let replayTimer = null;
+
+
+// Get the transactions belonging to the selected sequence
+function getReplayEdges() {
+    const transactionIds =
+        replaySequences[replayPattern.value] || [];
+
+    const edges = [];
+
+    transactionIds.forEach(function(id) {
+        const edge = cy.getElementById(id);
+
+        if (edge.length > 0) {
+            edges.push(edge);
+        }
+    });
+
+    return edges;
+}
+
+
+// Stop automatic playback
+function stopReplayTimer() {
+    if (replayTimer !== null) {
+        clearInterval(replayTimer);
+        replayTimer = null;
+    }
+}
+
+
+// Update graph highlights and replay information
+function updateReplayDisplay() {
+    const edges = getReplayEdges();
+    const total = edges.length;
+
+    // Clear previous replay highlighting
+    cy.elements().removeClass(
+        "replay-active replay-completed"
+    );
+
+    // Highlight transactions completed before the current step
+    for (let i = 0; i < replayIndex; i++) {
+        edges[i].addClass("replay-completed");
+    }
+
+    // Highlight the current transaction and its accounts
+    if (replayIndex >= 0 && replayIndex < total) {
+        const activeEdge = edges[replayIndex];
+        const transaction = activeEdge.data();
+
+        activeEdge.addClass("replay-active");
+
+        cy.getElementById(transaction.source)
+            .addClass("replay-active");
+
+        cy.getElementById(transaction.target)
+            .addClass("replay-active");
+
+        replayProgress.textContent =
+            "Step " + (replayIndex + 1) +
+            " of " + total;
+
+        replayDetails.textContent =
+            transaction.time +
+            " | " + transaction.id +
+            " | Account " + transaction.source +
+            " → Account " + transaction.target +
+            " | Tk " +
+            transaction.amount.toLocaleString("en-BD");
+
+    } else {
+        replayProgress.textContent =
+            "Step 0 of " + total;
+
+        replayDetails.textContent =
+            "Select Play or Next to begin the replay.";
+    }
+
+    // Enable or disable controls depending on replay state
+    const playing = replayTimer !== null;
+
+    replayPrevious.disabled =
+        playing || replayIndex < 0;
+
+    replayPlay.disabled =
+        playing || total === 0;
+
+    replayPause.disabled =
+        !playing;
+
+    replayNext.disabled =
+        playing || replayIndex >= total - 1;
+
+    replayReset.disabled =
+        !playing && replayIndex < 0;
+}
+
+
+// Move forward by one transaction
+function advanceReplay() {
+    const edges = getReplayEdges();
+
+    if (replayIndex >= edges.length - 1) {
+        stopReplayTimer();
+        updateReplayDisplay();
+        return;
+    }
+
+    replayIndex++;
+
+    if (replayIndex >= edges.length - 1) {
+        stopReplayTimer();
+    }
+
+    updateReplayDisplay();
+}
+
+
+// PLAY: Automatically replay transactions
+replayPlay.addEventListener("click", function() {
+    const edges = getReplayEdges();
+
+    if (edges.length === 0 || replayTimer !== null) {
+        return;
+    }
+
+    // Restart from the beginning if replay already finished
+    if (replayIndex >= edges.length - 1) {
+        replayIndex = -1;
+    }
+
+    // Show the first or next step immediately
+    advanceReplay();
+
+    // Automatically advance through remaining transactions
+    if (replayIndex < edges.length - 1) {
+        replayTimer = setInterval(function() {
+            advanceReplay();
+        }, 1500);
+    }
+
+    updateReplayDisplay();
+});
+
+
+// PAUSE: Stop automatic playback without resetting progress
+replayPause.addEventListener("click", function() {
+    stopReplayTimer();
+    updateReplayDisplay();
+});
+
+
+// NEXT: Move to the next transaction
+replayNext.addEventListener("click", function() {
+    stopReplayTimer();
+    advanceReplay();
+});
+
+
+// PREVIOUS: Move back one step
+replayPrevious.addEventListener("click", function() {
+    stopReplayTimer();
+
+    if (replayIndex >= 0) {
+        replayIndex--;
+    }
+
+    updateReplayDisplay();
+});
+
+
+// RESET: Return to the beginning
+replayReset.addEventListener("click", function() {
+    stopReplayTimer();
+
+    replayIndex = -1;
+
+    updateReplayDisplay();
+});
+
+
+// Changing sequences resets the replay
+replayPattern.addEventListener("change", function() {
+    stopReplayTimer();
+
+    replayIndex = -1;
+
+    updateReplayDisplay();
+});
+
+
+// Initialize the replay interface
+updateReplayDisplay();
