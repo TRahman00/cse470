@@ -374,6 +374,16 @@
 
                 <button type="submit">Run Detection</button>
             </form>
+        <!-- F11-F15 persistent-alert integration -->
+        <div th:if="${saveSuccess}" th:text="${saveSuccess}" style="margin:12px 0;color:#185537;background:#e9f7ee;padding:12px;border-radius:8px;"></div>
+        <div th:if="${saveError}" th:text="${saveError}" style="margin:12px 0;color:#ab2839;background:#fff0f1;padding:12px;border-radius:8px;"></div>
+        <form th:if="${matches != null and not #lists.isEmpty(matches)}" method="post" th:action="@{/analysis/cycles/save}" style="margin-top:12px;display:block;">
+            <input type="hidden" name="maxDurationMinutes" th:value="${maxDurationMinutes}" />
+                
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" style="background:#1c7352;border:0;color:white;padding:11px 18px;border-radius:8px;cursor:pointer;">Save these findings as alerts</button>
+            <a th:href="@{/cases}" style="margin-left:12px;font-size:13px;">Investigation cases</a>
+        </form>
 
             <div class="error" th:if="${error}" th:text="${error}"></div>
         </section>

@@ -14,75 +14,7 @@
 const cy = cytoscape({
     container: document.getElementById("transactionGraph"),
 
-    elements: [
-        // Simulated accounts
-        {
-            data: {
-                id: "A",
-                label: "A\nbKash",
-                provider: "bKash"
-            }
-        },
-        {
-            data: {
-                id: "B",
-                label: "B\nNagad",
-                provider: "Nagad"
-            }
-        },
-        {
-            data: {
-                id: "C",
-                label: "C\nRocket",
-                provider: "Rocket"
-            }
-        },
-        {
-            data: {
-                id: "D",
-                label: "D\nbKash",
-                provider: "bKash"
-            }
-        },
-
-        // Simulated transactions
-        {
-            data: {
-                id: "T001",
-                source: "A",
-                target: "B",
-                amount: 10000,
-                time: "10:00"
-            }
-        },
-        {
-            data: {
-                id: "T002",
-                source: "B",
-                target: "C",
-                amount: 9800,
-                time: "10:05"
-            }
-        },
-        {
-            data: {
-                id: "T003",
-                source: "C",
-                target: "A",
-                amount: 9500,
-                time: "10:12"
-            }
-        },
-        {
-            data: {
-                id: "T004",
-                source: "A",
-                target: "D",
-                amount: 3000,
-                time: "10:20"
-            }
-        }
-    ],
+    elements: [],
 
     style: [
         // Default account style
@@ -146,6 +78,17 @@ const cy = cytoscape({
                 "curve-style": "bezier",
                 "font-size": 12,
                 "color": "#542084"
+            }
+        },
+
+        // Imported transactions with non-completed status are visible but subdued.
+        {
+            selector: 'edge[status != "Completed"]',
+            style: {
+                "line-style": "dashed",
+                "line-color": "#aaa0b8",
+                "target-arrow-color": "#aaa0b8",
+                "opacity": 0.55
             }
         },
 
@@ -336,10 +279,7 @@ function showAccountTimeline(accountId) {
 // ==================================================
 
 // Predefined sequences for the current simulated dataset
-const replaySequences = {
-    cycle: ["T001", "T002", "T003"],
-    all: ["T001", "T002", "T003", "T004"]
-};
+const replaySequences = { cycle: [], all: [] };
 
 // Replay interface elements
 const replayPattern = document.getElementById("replayPattern");
@@ -704,3 +644,46 @@ card.addEventListener("keydown", function(event) {
         container.appendChild(card);
     });
 }
+
+// GRAPH_CSV_INTEGRATION_V1
+// Graph, account timeline, connected accounts, and replay all consume the same
+// latest MongoDB dataset that the F11-F15 detectors read. No hard-coded edges.
+async function loadLatestCsvGraph() {
+    const info = document.getElementById("datasetSummary");
+    try {
+        const response = await fetch("/api/graph/latest", {
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        });
+        if (!response.ok) {
+            throw new Error("Graph API returned HTTP " + response.status);
+        }
+        const dataset = await response.json();
+        if (!Array.isArray(dataset.nodes) || !Array.isArray(dataset.transactions)) {
+            throw new Error("Graph API response is incomplete");
+        }
+
+        stopReplayTimer();
+        replayIndex = -1;
+        cy.elements().remove();
+        cy.add(dataset.nodes.map(node => ({ data: node })));
+        cy.add(dataset.transactions.map(transaction => ({ data: transaction })));
+        cy.layout({ name: "cose", animate: false, padding: 60, randomize: false }).run();
+
+        replaySequences.cycle = Array.isArray(dataset.cycleIds) ? dataset.cycleIds : [];
+        replaySequences.all = dataset.transactions.map(t => t.id);
+        if (replayPattern.value === "cycle" && replaySequences.cycle.length === 0) {
+            replayPattern.value = "all";
+        }
+        updateReplayDisplay();
+        details.textContent = "Select a graph node or arrow to inspect its imported transaction evidence.";
+        const completed = dataset.transactions.filter(t => t.status === "Completed").length;
+        info.textContent = "Imported CSV: " + dataset.fileName + " (" +
+            dataset.transactions.length + " transactions; " + completed + " completed).";
+    } catch (error) {
+        info.textContent = "Graph dataset could not be loaded. Import a CSV at /imports, then refresh.";
+        details.textContent = "Graph loading error: " + error.message;
+        console.error("Graph CSV integration:", error);
+    }
+}
+loadLatestCsvGraph();

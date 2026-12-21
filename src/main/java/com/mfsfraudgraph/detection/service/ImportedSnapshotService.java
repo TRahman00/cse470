@@ -22,7 +22,7 @@ public class ImportedSnapshotService {
         this.transactions = transactions;
     }
 
-    public record LoadedDataset(String fileName, int transactionCount, GraphSnapshot graph) { }
+    public record LoadedDataset(String snapshotId, String fileName, int transactionCount, GraphSnapshot graph) { }
 
     public LoadedDataset loadLatest() {
         DatasetSnapshot snapshot = snapshots.findTopByOrderByVersionDesc()
@@ -44,6 +44,6 @@ public class ImportedSnapshotService {
         // GraphSnapshot filters out non-Completed transactions for detection.
         GraphSnapshot graph = new GraphSnapshot((long) snapshot.getVersion(),
                 LocalDateTime.now(ZoneId.of("Asia/Dhaka")), mapped);
-        return new LoadedDataset(snapshot.getFileName(), mapped.size(), graph);
+        return new LoadedDataset(snapshot.getId(), snapshot.getFileName(), mapped.size(), graph);
     }
 }

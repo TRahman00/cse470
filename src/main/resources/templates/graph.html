@@ -315,7 +315,7 @@
     <main>
         <h1>Transaction Graph Analysis</h1>
 
-        <p>Explore simulated mobile financial transactions.</p>
+        <p id="datasetSummary" role="status">Loading latest imported CSV transaction network...</p>
 
         <section class="graph-panel">
 
@@ -396,7 +396,7 @@
                 </h2>
 
                 <p class="replay-description">
-                    Replay simulated transactions in chronological order
+                    Replay imported CSV transactions in chronological order
                     to explore how funds move between connected accounts.
                 </p>
 
@@ -406,11 +406,11 @@
 
                 <select id="replayPattern">
                     <option value="cycle">
-                        Sample Cycle: A → B → C → A
+                        Detected Cycle (15-minute rule)
                     </option>
 
                     <option value="all">
-                        All Sample Transactions
+                        All Imported Transactions
                     </option>
                 </select>
 
@@ -447,7 +447,7 @@
                 </div>
 
                 <p class="replay-note">
-                    Demonstration only. These are simulated transactions.
+                    Imported CSV transactions are shown for investigation.
                     A displayed transfer sequence does not establish fraud.
                 </p>
 
@@ -460,7 +460,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.33.1/cytoscape.min.js"></script>
 
     <!-- Graph, timeline and replay functionality -->
-    <script th:src="@{/js/graph.js(v=3)}"></script>
+    <script th:src="@{/js/graph.js(v=4)}"></script>
 
 </body>
 </html>
