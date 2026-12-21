@@ -80,6 +80,7 @@ public class SecurityConfig {
                 .requestMatchers("/rules/**")
                 .authenticated()
 
+                .requestMatchers("/export", "/export/**").hasRole("INVESTIGATOR")
                 .anyRequest().authenticated()
             )
 

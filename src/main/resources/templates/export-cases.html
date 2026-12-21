@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Case export | MFS FraudGraph</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<p><a th:href="@{/dashboard}">Dashboard</a> | <a th:href="@{/cases}">Investigation cases</a> |
+<a th:href="@{/accounts}">Account transfers</a> | <a th:href="@{/export}">Export</a></p>
+<h1>Case export</h1>
+<p>Investigator-only: generates a saved, immutable-in-content case report from the current case, alerts and decision history.</p>
+<p>All data is simulated. An alert is not proof of fraud.</p>
+<h2>Investigation cases</h2>
+<p th:if="${cases.isEmpty()}">No cases yet. Create a case from an alert on the Investigation cases page.</p>
+<table th:unless="${cases.isEmpty()}">
+<tr><th>Title</th><th>Status</th><th>Reviewer</th><th>Alerts</th><th>Export</th></tr>
+<tr th:each="c : ${cases}">
+<td th:text="${c.title}"></td><td th:text="${c.status}"></td>
+<td th:text="${c.assignedReviewer}"></td>
+<td th:text="${c.alertIds != null ? c.alertIds.size() : 0}"></td>
+<td><form th:action="@{/export/cases/{id}(id=${c.id})}" method="post">
+<button type="submit">Export case</button></form></td>
+</tr>
+</table>
+<h2>Saved reports</h2>
+<p th:if="${exports.isEmpty()}">Nothing exported yet.</p>
+<table th:unless="${exports.isEmpty()}">
+<tr><th>Generated</th><th>Case</th><th>By</th><th>Report</th></tr>
+<tr th:each="e : ${exports}">
+<td th:text="${e.generatedAt}"></td><td th:text="${e.caseTitle}"></td>
+<td th:text="${e.generatedBy}"></td>
+<td><a th:href="@{/export/{id}(id=${e.id})}">View</a> |
+<a th:href="@{/export/{id}/download(id=${e.id})}">Download</a></td>
+</tr>
+</table>
+</body></html>
