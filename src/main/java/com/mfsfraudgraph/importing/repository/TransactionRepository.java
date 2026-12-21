@@ -8,6 +8,8 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import com.mfsfraudgraph.importing.domain.Transaction;
 
 public interface TransactionRepository extends MongoRepository<Transaction, String> {
+    List<Transaction> findBySnapshotId(String snapshotId);
+
 
     // F3: transfers the account SENT
     List<Transaction> findBySnapshotIdAndSenderProviderAndSenderAccountId(
