@@ -1,6 +1,7 @@
 
 package com.mfsfraudgraph.detection.controller;
 
+import com.mfsfraudgraph.detection.service.ImportedSnapshotService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,19 +21,22 @@ public class AnalysisController {
     private final CycleAnalysisService cycleService;
     private final MultipleCounterpartyAnalysisService counterpartyService;
     private final RepeatedEqualValueAnalysisService equalValueService;
+    private final ImportedSnapshotService importedSnapshotService;
 
     public AnalysisController(
             ForwardingAnalysisService forwardingService,
             TransferChainAnalysisService pathService,
             CycleAnalysisService cycleService,
             MultipleCounterpartyAnalysisService counterpartyService,
-            RepeatedEqualValueAnalysisService equalValueService
+            RepeatedEqualValueAnalysisService equalValueService,
+            ImportedSnapshotService importedSnapshotService
     ) {
         this.forwardingService = forwardingService;
         this.pathService = pathService;
         this.cycleService = cycleService;
         this.counterpartyService = counterpartyService;
         this.equalValueService = equalValueService;
+        this.importedSnapshotService = importedSnapshotService;
     }
 
     // F11: Time-Ordered Transfer Path
@@ -51,8 +55,10 @@ public class AnalysisController {
             return "transfer-paths";
         }
 
+        var dataset = importedSnapshotService.loadLatest();
+        model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
         var matches = pathService.run(
-                pathService.demoSnapshot(),
+                dataset.graph(),
                 pathService.defaultRule(maxHops, maxDurationMinutes)
         );
 
@@ -74,8 +80,10 @@ public class AnalysisController {
             return "transfer-cycles";
         }
 
+        var dataset = importedSnapshotService.loadLatest();
+        model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
         var matches = cycleService.run(
-                cycleService.demoSnapshot(),
+                dataset.graph(),
                 cycleService.defaultRule(maxDurationMinutes)
         );
 
@@ -97,8 +105,10 @@ public class AnalysisController {
             return "forwarding";
         }
 
+        var dataset = importedSnapshotService.loadLatest();
+        model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
         var matches = forwardingService.run(
-                forwardingService.demoSnapshot(),
+                dataset.graph(),
                 forwardingService.defaultRule(maxGapMinutes)
         );
 
@@ -122,8 +132,10 @@ public class AnalysisController {
             return "multiple-counterparty";
         }
 
+        var dataset = importedSnapshotService.loadLatest();
+        model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
         var matches = counterpartyService.run(
-                counterpartyService.demoSnapshot(),
+                dataset.graph(),
                 counterpartyService.defaultRule(minCounterparties, windowMinutes)
         );
 
@@ -149,8 +161,10 @@ public class AnalysisController {
             return "repeated-equal-value";
         }
 
+        var dataset = importedSnapshotService.loadLatest();
+        model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
         var matches = equalValueService.run(
-                equalValueService.demoSnapshot(),
+                dataset.graph(),
                 equalValueService.defaultRule(minTransfers, windowMinutes)
         );
 
