@@ -73,6 +73,9 @@ public class SecurityConfig {
                 ).permitAll()
 
                 // Only administrators can modify detection rules.
+                .requestMatchers(HttpMethod.POST, "/analysis/*/save")
+                .hasAnyRole("ADMIN", "ANALYST", "INVESTIGATOR")
+
                 .requestMatchers(HttpMethod.POST, "/rules/**")
                 .hasRole("ADMIN")
 
