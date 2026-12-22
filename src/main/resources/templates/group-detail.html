@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Group Details | MFS FraudGraph</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 30px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+        .container { max-width: 1000px; margin: auto; }
+        .panel { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 22px; margin: 20px 0; }
+        h1, h2, h3 { color: #fff; }
+        .muted { color: #9ca3af; }
+        .alert { border-top: 1px solid #374151; padding: 16px 0; }
+        .link { color: #93c5fd; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="link" href="/alerts/groups">← Back to Alert Groups</a>
+    <h1>Alert Group Details</h1>
+
+    <section class="panel">
+        <h2>Shared Evidence</h2>
+        <p><strong>Supporting transaction:</strong>
+            <span th:text="${group.supportingTransactionId}"></span></p>
+        <p><strong>Reason for grouping:</strong>
+            <span th:text="${group.reason}"></span></p>
+        <p class="muted">Created: <span th:text="${group.createdAt}"></span></p>
+    </section>
+
+    <section class="panel">
+        <h2>Original Alerts</h2>
+        <p class="muted">Each alert remains an independent record and can be opened separately.</p>
+        <p class="muted" th:if="${#lists.isEmpty(alerts)}">No original alert records were found for this group.</p>
+
+        <div class="alert" th:each="alert : ${alerts}">
+            <h3>Alert <span th:text="${alert.id}"></span></h3>
+            <p><strong>Rule:</strong> <span th:text="${alert.ruleName}"></span></p>
+            <p><strong>Rule version:</strong> <span th:text="${alert.ruleVersion}"></span></p>
+            <p><strong>Alert reason:</strong> <span th:text="${alert.reason}"></span></p>
+            <a class="link" th:href="@{/alerts/{id}(id=${alert.id})}">Open original alert</a>
+        </div>
+    </section>
+</div>
+</body>
+</html>

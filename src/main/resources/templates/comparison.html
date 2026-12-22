@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis Run Comparison | MFS FraudGraph</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #f4e8ff, #e9fff2);
+            color: #391467;
+        }
+
+        header {
+            padding: 22px 5%;
+            background: linear-gradient(100deg, #542084, #8643be);
+            color: white;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #71558f;
+            line-height: 1.6;
+        }
+
+        .panel {
+            margin-top: 24px;
+            padding: 26px;
+            background: white;
+            border: 1px solid #e2d4f4;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px #6b329415;
+        }
+
+        .selection-grid,
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d9c5ed;
+            border-radius: 10px;
+            color: #391467;
+            background: #fbf8ff;
+            font: inherit;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 13px 24px;
+            border: none;
+            border-radius: 10px;
+            background: #8645c9;
+            color: white;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background: #542084;
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #35bb83;
+            outline-offset: 3px;
+        }
+
+        .status-message {
+            margin-top: 18px;
+            color: #71558f;
+            line-height: 1.6;
+        }
+
+        .summary-card {
+            padding: 20px;
+            background: #fbf8ff;
+            border: 1px solid #e7d8f5;
+            border-radius: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-card h3 {
+            margin-top: 0;
+        }
+
+        .summary-card p {
+            line-height: 1.7;
+        }
+
+        .metric {
+            font-size: 30px;
+            font-weight: 700;
+            color: #8645c9;
+        }
+
+        .result-section {
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid #e7d8f5;
+            border-radius: 14px;
+            background: #fbf8ff;
+        }
+
+        .result-section h3 {
+            margin-top: 0;
+        }
+
+        .result-section ul {
+            margin-bottom: 0;
+            padding-left: 24px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .added {
+            border-left: 5px solid #35bb83;
+        }
+
+        .removed {
+            border-left: 5px solid #e92d85;
+        }
+
+        .common {
+            border-left: 5px solid #8645c9;
+        }
+
+        .warning {
+            padding: 14px;
+            margin-top: 18px;
+            background: #fff2df;
+            border: 1px solid #f0c991;
+            border-radius: 10px;
+            color: #79501e;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #542084;
+            font-weight: 600;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 700px) {
+            .selection-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MFS FraudGraph</h2>
+</header>
+
+<main>
+    <h1>Analysis Run Comparison</h1>
+
+    <p class="subtitle">
+        Compare findings, dataset information, and detection
+        rule versions across two existing analysis runs.
+    </p>
+
+    <!-- F10: Select analysis runs -->
+    <section class="panel">
+        <h2>Select Analysis Runs</h2>
+
+        <div class="selection-grid">
+            <div>
+                <label for="firstRun">First Analysis Run</label>
+                <select id="firstRun" disabled>
+                    <option>Loading analysis runs...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="secondRun">Second Analysis Run</label>
+                <select id="secondRun" disabled>
+                    <option>Loading analysis runs...</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="button" id="compareButton" disabled>
+            Compare Runs
+        </button>
+
+        <p id="statusMessage"
+           class="status-message"
+           role="status"
+           aria-live="polite">
+            Loading analysis runs...
+        </p>
+    </section>
+
+    <!-- F10: Comparison results -->
+    <section class="panel" id="comparisonResults" hidden>
+
+        <h2>Comparison Results</h2>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>First Run</h3>
+                <p id="firstRunInfo"></p>
+                <div class="metric" id="firstFindingCount">0</div>
+                <p>Unique findings</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Second Run</h3>
+                <p id="secondRunInfo"></p>
+                <div class="metric" id="secondFindingCount">0</div>
+                <p>Unique findings</p>
+            </div>
+        </div>
+
+        <p id="comparisonWarning" class="warning" hidden></p>
+
+        <div class="result-section added">
+            <h3>New Findings</h3>
+            <ul id="addedFindings"></ul>
+        </div>
+
+        <div class="result-section removed">
+            <h3>Removed Findings</h3>
+            <ul id="removedFindings"></ul>
+        </div>
+
+        <div class="result-section common">
+            <h3>Common Findings</h3>
+            <ul id="commonFindings"></ul>
+        </div>
+
+        <div class="result-section">
+            <h3>Detection Rule Version Changes</h3>
+            <ul id="ruleChanges"></ul>
+        </div>
+    </section>
+
+    <a class="back-link" th:href="@{/dashboard}">
+        Back to Dashboard
+    </a>
+</main>
+
+<script>
+    const firstRun = document.getElementById("firstRun");
+    const secondRun = document.getElementById("secondRun");
+    const compareButton = document.getElementById("compareButton");
+
+    const statusMessage = document.getElementById("statusMessage");
+    const resultsPanel = document.getElementById("comparisonResults");
+
+    function setStatus(message) {
+        statusMessage.textContent = message;
+    }
+
+    function populateSelect(select, runs) {
+        select.replaceChildren();
+
+        runs.forEach(function(run) {
+            const option = document.createElement("option");
+            option.value = run.id;
+
+            option.textContent =
+                (run.datasetId || "Unknown dataset") +
+                " | " + (run.status || "Unknown status") +
+                " | " + run.id;
+
+            select.appendChild(option);
+        });
+
+        select.disabled = false;
+    }
+
+    // Safely render text without inserting raw HTML
+    function renderList(elementId, items, emptyMessage) {
+        const list = document.getElementById(elementId);
+        list.replaceChildren();
+
+        if (!items || items.length === 0) {
+            const item = document.createElement("li");
+            item.textContent = emptyMessage;
+            list.appendChild(item);
+            return;
+        }
+
+        items.forEach(function(value) {
+            const item = document.createElement("li");
+            item.textContent = String(value);
+            list.appendChild(item);
+        });
+    }
+
+    // Load existing runs from the Spring Boot API
+    async function loadRuns() {
+        try {
+            const response = await fetch("/api/analysis-runs", {
+                headers: { "Accept": "application/json" }
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to load analysis runs.");
+            }
+
+            const runs = await response.json();
+
+            if (!Array.isArray(runs)) {
+                throw new Error("Unexpected API response.");
+            }
+
+            if (runs.length < 2) {
+                firstRun.replaceChildren();
+                secondRun.replaceChildren();
+
+                setStatus(
+                    "At least two saved analysis runs are required. " +
+                    "Currently found: " + runs.length + "."
+                );
+                return;
+            }
+
+            populateSelect(firstRun, runs);
+            populateSelect(secondRun, runs);
+
+            firstRun.selectedIndex = 0;
+            secondRun.selectedIndex = 1;
+
+            compareButton.disabled = false;
+
+            setStatus(
+                runs.length +
+                " analysis runs loaded. Select two runs to compare."
+            );
+
+        } catch (error) {
+            setStatus(
+                "Could not load analysis runs. Check the backend " +
+                "and database connection. " + error.message
+            );
+        }
+    }
+
+    function displayComparison(data) {
+        document.getElementById("firstRunInfo").textContent =
+            "Dataset: " + (data.firstDatasetId || "Unknown") +
+            " | Status: " + (data.firstStatus || "Unknown");
+
+        document.getElementById("secondRunInfo").textContent =
+            "Dataset: " + (data.secondDatasetId || "Unknown") +
+            " | Status: " + (data.secondStatus || "Unknown");
+
+        document.getElementById("firstFindingCount").textContent =
+            data.firstFindingCount;
+
+        document.getElementById("secondFindingCount").textContent =
+            data.secondFindingCount;
+
+        renderList(
+            "addedFindings",
+            data.addedFindings,
+            "No new findings."
+        );
+
+        renderList(
+            "removedFindings",
+            data.removedFindings,
+            "No removed findings."
+        );
+
+        renderList(
+            "commonFindings",
+            data.commonFindings,
+            "No common findings."
+        );
+
+        const changes = Object.entries(data.changedRules || {})
+            .sort(function(a, b) {
+                return a[0].localeCompare(b[0]);
+            })
+            .map(function([name, change]) {
+                const before = change.previousVersion ?? "Not present";
+                const after = change.currentVersion ?? "Not present";
+
+                return name + ": " + before + " → " + after;
+            });
+
+        renderList(
+            "ruleChanges",
+            changes,
+            "No detection rule version changes."
+        );
+
+        const warning = document.getElementById("comparisonWarning");
+        const messages = [];
+
+        if (data.firstDatasetId !== data.secondDatasetId) {
+            messages.push(
+                "These runs use different datasets. " +
+                "Finding-count differences may not be directly comparable."
+            );
+        }
+
+        if (
+            data.firstStatus !== "COMPLETED" ||
+            data.secondStatus !== "COMPLETED"
+        ) {
+            messages.push(
+                "One or both analysis runs are not completed. " +
+                "Their findings may be incomplete."
+            );
+        }
+
+        warning.textContent = messages.join(" ");
+        warning.hidden = messages.length === 0;
+
+        resultsPanel.hidden = false;
+    }
+
+    // Request comparison results from the backend
+    compareButton.addEventListener("click", async function() {
+        const firstId = firstRun.value;
+        const secondId = secondRun.value;
+
+        resultsPanel.hidden = true;
+
+        if (firstId === secondId) {
+            setStatus("Please select two different analysis runs.");
+            return;
+        }
+
+        compareButton.disabled = true;
+        setStatus("Comparing analysis runs...");
+
+        try {
+            const url =
+                "/api/analysis-runs/compare?firstId=" +
+                encodeURIComponent(firstId) +
+                "&secondId=" +
+                encodeURIComponent(secondId);
+
+            const response = await fetch(url, {
+                headers: { "Accept": "application/json" }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || data.message || "Comparison failed."
+                );
+            }
+
+            displayComparison(data);
+            setStatus("Comparison completed successfully.");
+
+        } catch (error) {
+            setStatus("Comparison failed: " + error.message);
+
+        } finally {
+            compareButton.disabled = false;
+        }
+    });
+
+    loadRuns();
+</script>
+
+</body>
+</html>
