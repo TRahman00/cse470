@@ -216,6 +216,45 @@ class RuleServiceTest {
         verify(repository, never()).save(any(DetectionRule.class));
     }
 
+    @Test
+    void rejectsDuplicateFeatureAliases() {
+        DetectionRule existing = createTestRule();
+        existing.setName("Time-Ordered Transfer Paths");
+        when(repository.findAllByOrderByNameAsc()).thenReturn(List.of(existing));
+        for (String alias : List.of("F11", " f11 time-ordered transfer paths ", "TIME-ORDERED TRANSFER PATHS")) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> service.createRule(alias, "", BigDecimal.TEN, "admin"));
+        }
+        verify(repository, never()).save(any(DetectionRule.class));
+    }
+
+    @Test
+    void rejectsDuplicateCustomName() {
+        when(repository.findAllByOrderByNameAsc()).thenReturn(List.of(createTestRule()));
+        assertThrows(IllegalArgumentException.class, () -> service.createRule(
+                " fast onward transfer ", "", BigDecimal.TEN, "admin"));
+        verify(repository, never()).save(any(DetectionRule.class));
+    }
+
+    @Test
+    void rejectsFractionalManagedLimit() {
+        assertThrows(IllegalArgumentException.class, () -> service.createRule(
+                "F12", "", new BigDecimal("2.5"), "admin"));
+        verify(repository, never()).save(any(DetectionRule.class));
+    }
+
+    @Test
+    void rejectsInvalidManagedUpdateWithoutChangingHistory() {
+        DetectionRule rule = createTestRule();
+        rule.setName("F12");
+        when(repository.findById("RULE_001")).thenReturn(Optional.of(rule));
+        assertThrows(IllegalArgumentException.class, () -> service.updateRule(
+                "RULE_001", new BigDecimal("10081"), true, "", "admin"));
+        assertEquals(1, rule.getCurrentVersion());
+        assertTrue(rule.getVersionHistory().isEmpty());
+        verify(repository, never()).save(any(DetectionRule.class));
+    }
+
     // Helper method
     private DetectionRule createTestRule() {
 

@@ -14,8 +14,8 @@
         body {
             margin: 0;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: #f6f5fb;
-            color: #27243a;
+            background: linear-gradient(135deg, #f4e8ff, #e9fff2) fixed;
+            color: #391467;
         }
 
         .layout {
@@ -27,30 +27,30 @@
             width: 250px;
             flex-shrink: 0;
             background: #ffffff;
-            border-right: 1px solid #e9e6f2;
+            border-right: 1px solid #e2d4f4;
             padding: 30px 20px;
         }
 
         .brand {
             font-size: 25px;
             font-weight: 800;
-            color: #292342;
+            color: #391467;
             margin-bottom: 8px;
         }
 
         .brand span {
-            color: #7961cf;
+            color: #542084;
         }
 
         .brand-sub {
-            color: #9993aa;
+            color: #71558f;
             font-size: 10px;
             letter-spacing: 1px;
             margin-bottom: 42px;
         }
 
         .nav-label {
-            color: #a19bb1;
+            color: #71558f;
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 1.4px;
@@ -60,7 +60,7 @@
         nav a {
             display: block;
             text-decoration: none;
-            color: #716c82;
+            color: #71558f;
             padding: 13px 12px;
             border-radius: 9px;
             margin-bottom: 7px;
@@ -70,8 +70,8 @@
 
         nav a:hover,
         nav a.active {
-            background: #f0edfb;
-            color: #7056c7;
+            background: #f4e8ff;
+            color: #542084;
             font-weight: 600;
         }
 
@@ -90,7 +90,7 @@
         }
 
         .topline {
-            color: #8068ce;
+            color: #8643be;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 1.5px;
@@ -99,18 +99,18 @@
 
         h1 {
             margin: 0 0 10px;
-            color: #292342;
+            color: #391467;
             font-size: 29px;
         }
 
         .subtitle {
-            color: #898398;
+            color: #71558f;
             font-size: 14px;
             line-height: 1.6;
         }
 
         .status {
-            background: #eaf7ef;
+            background: #e9fff2;
             color: #278452;
             padding: 9px 14px;
             border-radius: 20px;
@@ -129,20 +129,20 @@
         .card,
         .panel {
             background: #ffffff;
-            border: 1px solid #ebe8f3;
+            border: 1px solid #e2d4f4;
             border-radius: 13px;
             padding: 23px;
             box-shadow: 0 3px 12px rgba(45, 35, 80, 0.035);
         }
 
         .card small {
-            color: #928ca3;
+            color: #71558f;
             font-size: 12px;
         }
 
         .card strong {
             display: block;
-            color: #342a59;
+            color: #391467;
             font-size: 28px;
             margin-top: 12px;
         }
@@ -152,7 +152,7 @@
         }
 
         h2 {
-            color: #302949;
+            color: #391467;
             font-size: 17px;
             margin: 0 0 20px;
         }
@@ -166,7 +166,7 @@
 
         label {
             display: block;
-            color: #625c73;
+            color: #542084;
             font-size: 12px;
             font-weight: 600;
             margin-bottom: 8px;
@@ -174,8 +174,8 @@
 
         input {
             background: #ffffff;
-            border: 1px solid #ded9eb;
-            color: #302949;
+            border: 1px solid #cbb4e4;
+            color: #391467;
             padding: 12px;
             border-radius: 8px;
             width: 210px;
@@ -184,12 +184,12 @@
         }
 
         input:focus {
-            border-color: #8068ce;
+            border-color: #8643be;
             box-shadow: 0 0 0 3px rgba(128, 104, 206, 0.12);
         }
 
         button {
-            background: #7961cf;
+            background: #542084;
             color: white;
             border: 0;
             border-radius: 8px;
@@ -200,7 +200,7 @@
         }
 
         button:hover {
-            background: #654bb9;
+            background: #7135a6;
         }
 
         .error {
@@ -227,23 +227,23 @@
         td {
             padding: 14px 12px;
             text-align: left;
-            border-bottom: 1px solid #efedf4;
+            border-bottom: 1px solid #e2d4f4;
             font-size: 12px;
         }
 
         th {
-            color: #898398;
+            color: #71558f;
             font-weight: 600;
             background: #faf9fc;
         }
 
         td {
-            color: #514b63;
+            color: #391467;
         }
 
         .tag {
             display: inline-block;
-            background: #eaf7ef;
+            background: #e9fff2;
             color: #278452;
             padding: 5px 10px;
             border-radius: 20px;
@@ -252,13 +252,13 @@
         }
 
         .empty {
-            color: #898398;
+            color: #71558f;
             padding: 20px 0;
             font-size: 13px;
         }
 
         .explanation {
-            color: #716b80;
+            color: #71558f;
             line-height: 1.7;
             margin: 10px 0 16px;
             font-size: 13px;
@@ -266,7 +266,7 @@
 
         .footer {
             text-align: center;
-            color: #a19bad;
+            color: #71558f;
             font-size: 11px;
             padding: 18px;
         }
@@ -368,7 +368,7 @@
                     </label>
 
                     <input id="maxDurationMinutes" type="number"
-                           name="maxDurationMinutes" min="1"
+                           name="maxDurationMinutes" th:readonly="${managedParameter == 'maxDurationMinutes'}" min="1"
                            th:value="${maxDurationMinutes}" required>
                 </div>
 
@@ -385,6 +385,7 @@
             <a th:href="@{/cases}" style="margin-left:12px;font-size:13px;">Investigation cases</a>
         </form>
 
+            <p th:if="${ruleNotice}" th:text="${ruleNotice}"></p>
             <div class="error" th:if="${error}" th:text="${error}"></div>
         </section>
 

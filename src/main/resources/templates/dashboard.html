@@ -1,10 +1,11 @@
 
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | MFS FraudGraph</title>
 
     <style>
@@ -15,22 +16,20 @@
         body {
             margin: 0;
             font-family: "Segoe UI", Arial, sans-serif;
-            background: linear-gradient(
-                135deg, #f6edff, #f9fffb
-            );
+            background: linear-gradient(135deg, #f6edff, #f9fffb);
             min-height: 100vh;
             color: #37165f;
         }
 
         header {
-            background: linear-gradient(
-                100deg, #542084, #8643be
-            );
+            background: linear-gradient(100deg, #542084, #8643be);
             color: white;
-            padding: 22px 6%;
+            padding: 20px 5%;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         header h2 {
@@ -41,51 +40,98 @@
             color: #b9ffda;
         }
 
+        .user-panel {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
         main {
-            max-width: 1100px;
-            margin: 70px auto;
-            padding: 25px;
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 20px;
         }
 
         .welcome {
             background: white;
-            border-radius: 22px;
-            padding: 45px;
-            box-shadow: 0 15px 45px #6b32941a;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 35px #6b32941a;
+            margin-bottom: 28px;
         }
 
         .welcome h1 {
-            font-size: 32px;
+            margin-top: 0;
+            font-size: 30px;
         }
 
-        .welcome p {
+        p {
             color: #79658f;
-            line-height: 1.7;
+            line-height: 1.6;
+        }
+
+        .module-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e4d2f6;
         }
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(
-                auto-fit, minmax(210px, 1fr)
-            );
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
             gap: 18px;
-            margin-top: 28px;
         }
 
         .card {
-            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
             border-radius: 16px;
             background: #f4eaff;
             border: 1px solid #e4d2f6;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .card:nth-child(2) {
+        .card:nth-child(even) {
             background: #e4faed;
             border-color: #bcebd0;
         }
 
-        .card:nth-child(3) {
-            background: #f5ecff;
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px #6b32941a;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .card p {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .module-link {
+            display: inline-block;
+            background: #542084;
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .module-link:hover {
+            background: #7135a6;
         }
 
         button {
@@ -97,6 +143,32 @@
             font-weight: bold;
             cursor: pointer;
         }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #79658f;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 15px;
+                margin: 15px auto;
+            }
+
+            .welcome {
+                padding: 20px;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -105,42 +177,210 @@
 <header>
     <h2>MFS <span>FraudGraph</span></h2>
 
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Log Out</button>
-    </form>
+    <div class="user-panel">
+        <div>
+            Signed in as:
+            <strong sec:authentication="name"></strong>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log Out</button>
+        </form>
+    </div>
 </header>
 
 <main>
+
     <section class="welcome">
         <h1>Welcome to MFS FraudGraph</h1>
 
         <p>
-            Mobile Financial Fraud Pattern Detection
-            for simulated bKash, Nagad, and Rocket
-            transactions.
+            Mobile Financial Fraud Pattern Detection for simulated
+            bKash, Nagad, and Rocket transactions.
         </p>
 
+        <p>
+            Import transaction data, explore account connections,
+            detect suspicious patterns and review investigation evidence.
+        </p>
+    </section>
+
+    <section class="module-section">
+
+        <h2 class="section-title">Data Management</h2>
+
         <div class="cards">
+
             <div class="card">
-                <h3>Transaction Analysis</h3>
-                <p>Graph-based account exploration.</p>
-                <strong>Planned</strong>
+                <h3>Import Transactions</h3>
+                <p>Upload and validate transaction CSV files.</p>
+                <a class="module-link" th:href="@{/imports}">
+                    Import Data
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Account Exploration</h3>
+                <p>Explore accounts and associated transactions.</p>
+                <a class="module-link" th:href="@{/accounts}">
+                    View Accounts
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Transaction Activity</h3>
+                <p>Review transaction activity and transfer records.</p>
+                <a class="module-link" th:href="@{/activity}">
+                    View Activity
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="module-section">
+
+        <h2 class="section-title">Transaction Analysis</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Transaction Graph</h3>
+                <p>Visualize transaction networks and account connections.</p>
+                <a class="module-link" th:href="@{/graph}">
+                    Open Graph
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Activity Comparison</h3>
+                <p>Compare transaction activity using available analysis tools.</p>
+                <a class="module-link" th:href="@{/compare}">
+                    Compare Activity
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Analysis Runs</h3>
+                <p>Inspect recorded analysis runs and their results.</p>
+                <a class="module-link" th:href="@{/api/analysis-runs}">
+                    View Analysis Data
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="module-section">
+
+        <h2 class="section-title">Fraud Pattern Detection</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Transfer Chains</h3>
+                <p>Identify suspicious sequential transfers between accounts.</p>
+                <a class="module-link" th:href="@{/analysis/paths}">
+                    Detect Chains
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Transfer Cycles</h3>
+                <p>Identify circular transaction patterns.</p>
+                <a class="module-link" th:href="@{/analysis/cycles}">
+                    Detect Cycles
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Rapid Forwarding</h3>
+                <p>Identify funds transferred onward within short intervals.</p>
+                <a class="module-link" th:href="@{/analysis/forwarding}">
+                    Detect Forwarding
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Multiple Counterparties</h3>
+                <p>Examine suspicious activity involving multiple accounts.</p>
+                <a class="module-link" th:href="@{/analysis/counterparties}">
+                    Detect Patterns
+                </a>
+            </div>
+
+            <div class="card">
+                <h3>Repeated Equal-Value Transfers</h3>
+                <p>Identify repeated transactions with matching amounts.</p>
+                <a class="module-link" th:href="@{/analysis/equal-value}">
+                    Detect Equal Values
+                </a>
             </div>
 
             <div class="card">
                 <h3>Detection Rules</h3>
-                <p>Explainable suspicious pattern detection.</p>
-                <strong>Planned</strong>
+                <p>View detection rules and their versions.</p>
+
+                <a class="module-link"
+                   sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/rules}">
+                    Manage Rules
+                </a>
+
+                <a class="module-link"
+                   sec:authorize="!hasRole('ADMIN')"
+                   th:href="@{/rules}">
+                    View Rules
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="module-section">
+
+        <h2 class="section-title">Investigation and Reporting</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Alert Groups</h3>
+                <p>Review grouped alerts and supporting transaction evidence.</p>
+                <a class="module-link" th:href="@{/alerts/groups}">
+                    View Alerts
+                </a>
             </div>
 
             <div class="card">
-                <h3>Investigations</h3>
-                <p>Review alerts and transaction evidence.</p>
-                <strong>Planned</strong>
+                <h3>Investigation Cases</h3>
+                <p>Review investigation cases, decisions and case history.</p>
+                <a class="module-link" th:href="@{/cases}">
+                    Open Cases
+                </a>
             </div>
+
+            <div class="card"
+                 sec:authorize="hasRole('INVESTIGATOR')">
+                <h3>Case Report Export</h3>
+                <p>Generate and download investigation reports.</p>
+                <a class="module-link" th:href="@{/export}">
+                    Export Reports
+                </a>
+            </div>
+
         </div>
+
     </section>
+
 </main>
+
+<footer>
+    MFS FraudGraph |
+    Suspicious patterns require human review and do not establish fraud.
+</footer>
 
 </body>
 </html>
