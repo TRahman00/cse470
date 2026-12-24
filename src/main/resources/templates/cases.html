@@ -6,23 +6,27 @@
     <title>Investigation Cases | MFS FraudGraph</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: Arial, sans-serif; background: #0b1220; color: #e5e7eb; }
-        header { padding: 22px 5%; background: #111c2f; border-bottom: 1px solid #263449; }
+        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: linear-gradient(135deg, #f4e8ff, #e9fff2) fixed; color: #391467; }
+        header { padding: 22px 5%; background: #ffffff; border-bottom: 1px solid #e2d4f4; }
         main { max-width: 1150px; margin: 30px auto; padding: 0 20px; }
-        h1, h2 { color: #f8fafc; }
-        .panel { background: #111c2f; border: 1px solid #263449; border-radius: 12px; padding: 22px; margin-bottom: 24px; }
-        label { display: block; margin: 13px 0 6px; color: #cbd5e1; }
-        input, textarea, select { width: 100%; padding: 11px; color: #f8fafc; background: #0b1220; border: 1px solid #3a4b63; border-radius: 7px; }
+        h1, h2 { color: #391467; }
+        .panel { background: #ffffff; border: 1px solid #e2d4f4; border-radius: 12px; padding: 22px; margin-bottom: 24px; }
+        label { display: block; margin: 13px 0 6px; color: #542084; }
+        input, textarea, select { width: 100%; padding: 11px; color: #391467; background: #f4e8ff; border: 1px solid #cbb4e4; border-radius: 7px; }
         select[multiple] { min-height: 150px; }
-        button, .link { display: inline-block; background: #2563eb; color: white; padding: 10px 15px; border: 0; border-radius: 7px; text-decoration: none; cursor: pointer; margin-top: 14px; }
+        button, .link { display: inline-block; background: #542084; color: white; padding: 10px 15px; border: 0; border-radius: 7px; text-decoration: none; cursor: pointer; margin-top: 14px; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #263449; }
-        th { color: #93c5fd; }
-        a { color: #93c5fd; }
-        .muted { color: #94a3b8; }
-        .success { color: #86efac; margin-bottom: 12px; }
-        .error { color: #fca5a5; margin-bottom: 12px; }
-        .status { display: inline-block; padding: 4px 9px; border-radius: 20px; background: #263449; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2d4f4; }
+        th { color: #542084; }
+        a { color: #542084; }
+        .muted { color: #71558f; }
+        .success { color: #197c58; margin-bottom: 12px; }
+        .error { color: #ab2839; margin-bottom: 12px; }
+        .status { display: inline-block; padding: 4px 9px; border-radius: 20px; background: #e2d4f4; }
+    
+        body { min-height: 100vh; }
+        .panel { box-shadow: 0 5px 20px #54208412; overflow-x: auto; }
+        :focus-visible { outline: 3px solid #8643be; outline-offset: 3px; }
     </style>
 </head>
 <body>

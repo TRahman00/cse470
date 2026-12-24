@@ -96,6 +96,7 @@ public class RuleController {
             RedirectAttributes redirectAttributes) {
 
         try {
+            model.addAttribute("rules", ruleService.getAllRules());
             model.addAttribute("rule", ruleService.getRuleById(id));
             model.addAttribute(
                     "versions", ruleService.getVersionHistory(id));

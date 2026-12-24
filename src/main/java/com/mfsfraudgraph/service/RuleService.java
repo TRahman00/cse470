@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import com.mfsfraudgraph.model.DetectionRule;
@@ -27,24 +28,36 @@ public class RuleService {
 
     public DetectionRule getRuleById(String id) {
         return ruleRepository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Detection rule not found."));
+                .orElseThrow(() -> new IllegalArgumentException("Rule not found."));
     }
 
-    public DetectionRule createRule(
+    public synchronized DetectionRule createRule(
             String name,
             String description,
             BigDecimal limit,
             String username) {
 
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException(
+                    "A valid administrator is required.");
+        }
+
         validateRule(name, limit);
+        validateManagedLimit(name, limit);
+
+        String key = RuleIdentity.key(name);
+
+        if (getAllRules().stream().anyMatch(rule -> RuleIdentity.key(rule.getName()).equals(key))) {
+            throw duplicateRuleException();
+        }
 
         DetectionRule rule = new DetectionRule();
-
         Instant now = Instant.now();
 
         rule.setName(name.trim());
-        rule.setDescription(description == null ? "" : description.trim());
+        rule.setRuleKey(key);
+        rule.setDescription(
+                description == null ? "" : description.trim());
         rule.setLimit(limit);
         rule.setEnabled(true);
         rule.setCurrentVersion(1);
@@ -52,7 +65,11 @@ public class RuleService {
         rule.setCreatedAt(now);
         rule.setUpdatedAt(now);
 
-        return ruleRepository.save(rule);
+        try {
+            return ruleRepository.save(rule);
+        } catch (DuplicateKeyException ex) {
+            throw duplicateRuleException();
+        }
     }
 
     public DetectionRule updateRule(
@@ -62,7 +79,8 @@ public class RuleService {
             String changeNote,
             String username) {
 
-        if (newLimit == null || newLimit.compareTo(BigDecimal.ZERO) <= 0) {
+        if (newLimit == null ||
+                newLimit.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
                     "Rule limit must be greater than zero.");
         }
@@ -74,12 +92,11 @@ public class RuleService {
 
         DetectionRule rule = getRuleById(id);
 
-        // Do not create a new version if nothing changed.
-        boolean limitChanged =
-                rule.getLimit().compareTo(newLimit) != 0;
+        validateManagedLimit(rule.getName(), newLimit);
 
-        boolean enabledChanged =
-                rule.isEnabled() != enabled;
+        boolean limitChanged = rule.getLimit().compareTo(newLimit) != 0;
+
+        boolean enabledChanged = rule.isEnabled() != enabled;
 
         if (!limitChanged && !enabledChanged) {
             return rule;
@@ -87,15 +104,15 @@ public class RuleService {
 
         Instant now = Instant.now();
 
-        // Preserve the old version before changing the rule.
         RuleVersion oldVersion = new RuleVersion(
                 rule.getCurrentVersion(),
                 rule.getLimit(),
                 rule.isEnabled(),
                 now,
                 username,
-                changeNote == null ? "Rule updated" : changeNote.trim()
-        );
+                changeNote == null
+                        ? "Rule updated"
+                        : changeNote.trim());
 
         if (rule.getVersionHistory() == null) {
             rule.setVersionHistory(new ArrayList<>());
@@ -103,15 +120,21 @@ public class RuleService {
 
         rule.getVersionHistory().add(oldVersion);
 
+        rule.setRuleKey(RuleIdentity.key(rule.getName()));
         rule.setLimit(newLimit);
         rule.setEnabled(enabled);
         rule.setCurrentVersion(rule.getCurrentVersion() + 1);
         rule.setUpdatedAt(now);
 
-        return ruleRepository.save(rule);
+        try {
+            return ruleRepository.save(rule);
+        } catch (DuplicateKeyException ex) {
+            throw duplicateRuleException();
+        }
     }
 
     public List<RuleVersion> getVersionHistory(String id) {
+
         DetectionRule rule = getRuleById(id);
 
         if (rule.getVersionHistory() == null) {
@@ -121,7 +144,9 @@ public class RuleService {
         return rule.getVersionHistory();
     }
 
-    public RuleVersion getSpecificVersion(String id, int versionNumber) {
+    public RuleVersion getSpecificVersion(
+            String id, int versionNumber) {
+
         DetectionRule rule = getRuleById(id);
 
         if (rule.getCurrentVersion() == versionNumber) {
@@ -131,16 +156,43 @@ public class RuleService {
                     rule.isEnabled(),
                     rule.getUpdatedAt(),
                     "Current version",
-                    "Current rule configuration"
-            );
+                    "Current rule configuration");
         }
 
-        return rule.getVersionHistory().stream()
+        return getVersionHistory(id).stream()
                 .filter(version -> version.getVersion() == versionNumber)
                 .findFirst()
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Requested rule version not found."));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Requested rule version not found."));
+    }
+
+    private IllegalArgumentException duplicateRuleException() {
+        return new IllegalArgumentException(
+                "A rule already exists for this name or feature. "
+                        + "Use Save New Version instead.");
+    }
+
+    private void validateManagedLimit(
+            String name, BigDecimal limit) {
+
+        if (!RuleIdentity.key(name).startsWith("feature:")) {
+            return;
+        }
+
+        try {
+            int value = limit.intValueExact();
+
+            if (value >= 1 && value <= 10080) {
+                return;
+            }
+
+        } catch (ArithmeticException ignored) {
+            // Reject fractional or out-of-range values.
+        }
+
+        throw new IllegalArgumentException(
+                "Managed rule limit must be a whole number "
+                        + "between 1 and 10080.");
     }
 
     private void validateRule(String name, BigDecimal limit) {
@@ -150,7 +202,8 @@ public class RuleService {
                     "Rule name cannot be empty.");
         }
 
-        if (limit == null || limit.compareTo(BigDecimal.ZERO) <= 0) {
+        if (limit == null ||
+                limit.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
                     "Rule limit must be greater than zero.");
         }

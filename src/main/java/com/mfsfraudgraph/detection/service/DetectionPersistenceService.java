@@ -29,13 +29,14 @@ public class DetectionPersistenceService {
     private final RepeatedEqualValueAnalysisService equalValue;
     private final AlertRepository alerts;
     private final AnalysisRunService runs;
+    private final RuleConfigurationService configurations;
 
     public DetectionPersistenceService(ImportedSnapshotService imported,
             TransferChainAnalysisService paths, CycleAnalysisService cycles,
             ForwardingAnalysisService forwarding,
             MultipleCounterpartyAnalysisService counterparties,
             RepeatedEqualValueAnalysisService equalValue, AlertRepository alerts,
-            AnalysisRunService runs) {
+            AnalysisRunService runs, RuleConfigurationService configurations) {
         this.imported = imported;
         this.paths = paths;
         this.cycles = cycles;
@@ -44,6 +45,7 @@ public class DetectionPersistenceService {
         this.equalValue = equalValue;
         this.alerts = alerts;
         this.runs = runs;
+        this.configurations = configurations;
     }
 
     public record SaveResult(String feature, int matchCount,
@@ -57,17 +59,27 @@ public class DetectionPersistenceService {
             throw new IllegalStateException("Imported dataset has no persistent ID");
         }
 
+        var fallback = switch (feature) {
+            case "paths" -> paths.defaultRule(p.get("maxHops"), p.get("maxDurationMinutes"));
+            case "cycles" -> cycles.defaultRule(p.get("maxDurationMinutes"));
+            case "forwarding" -> forwarding.defaultRule(p.get("maxGapMinutes"));
+            case "counterparties" -> counterparties.defaultRule(p.get("minCounterparties"), p.get("windowMinutes"));
+            case "equal-value" -> equalValue.defaultRule(p.get("minTransfers"), p.get("windowMinutes"));
+            default -> throw new IllegalArgumentException("Unknown detection module");
+        };
+
+        var applied = configurations.resolve(fallback);
+        if (!applied.rule().isEnabled()) throw new IllegalStateException("Detection rule is disabled");
+        if (applied.managedId() != null && !applied.rule().getParameters().get(applied.primaryParameter())
+                .equals(String.valueOf(p.get(applied.primaryParameter())))) {
+            throw new IllegalArgumentException("Rule limit changed; refresh detection before saving");
+        }
         List<PatternMatch> matches = switch (feature) {
-            case "paths" -> paths.run(dataset.graph(),
-                    paths.defaultRule(p.get("maxHops"), p.get("maxDurationMinutes")));
-            case "cycles" -> cycles.run(dataset.graph(),
-                    cycles.defaultRule(p.get("maxDurationMinutes")));
-            case "forwarding" -> forwarding.run(dataset.graph(),
-                    forwarding.defaultRule(p.get("maxGapMinutes")));
-            case "counterparties" -> counterparties.run(dataset.graph(),
-                    counterparties.defaultRule(p.get("minCounterparties"), p.get("windowMinutes")));
-            case "equal-value" -> equalValue.run(dataset.graph(),
-                    equalValue.defaultRule(p.get("minTransfers"), p.get("windowMinutes")));
+            case "paths" -> paths.run(dataset.graph(), applied.rule());
+            case "cycles" -> cycles.run(dataset.graph(), applied.rule());
+            case "forwarding" -> forwarding.run(dataset.graph(), applied.rule());
+            case "counterparties" -> counterparties.run(dataset.graph(), applied.rule());
+            case "equal-value" -> equalValue.run(dataset.graph(), applied.rule());
             default -> throw new IllegalArgumentException("Unknown detection module");
         };
 
@@ -87,6 +99,7 @@ public class DetectionPersistenceService {
             case "equal-value" -> "F15 Repeated Equal-Value Transfers";
             default -> throw new IllegalArgumentException("Unknown detection module");
         };
+        if (applied.managedId() != null) { ruleId = applied.managedId(); ruleName = applied.managedName(); }
         int threshold = switch (feature) {
             case "paths", "cycles" -> p.get("maxDurationMinutes");
             case "forwarding" -> p.get("maxGapMinutes");
@@ -95,10 +108,9 @@ public class DetectionPersistenceService {
             default -> throw new IllegalArgumentException("Unknown detection module");
         };
         String parameters = p.toString();
-        // The config is part of the run identity. The detector version remains v1;
-        // these are not the administrator-managed F17 DetectionRule records.
+        // Include the applied rule identity, parameters and version.
         String runRuleKey = ruleId + parameters;
-        AnalysisRun run = runs.startRun(dataset.snapshotId(), Map.of(runRuleKey, 1));
+        AnalysisRun run = runs.startRun(dataset.snapshotId(), Map.of(runRuleKey, applied.rule().getVersion()));
         int created = 0;
         int existing = 0;
         List<String> findingFingerprints = new ArrayList<>();

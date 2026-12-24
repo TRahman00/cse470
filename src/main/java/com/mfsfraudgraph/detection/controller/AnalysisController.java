@@ -3,6 +3,8 @@ package com.mfsfraudgraph.detection.controller;
 
 import com.mfsfraudgraph.detection.service.ImportedSnapshotService;
 import org.springframework.stereotype.Controller;
+import com.mfsfraudgraph.detection.service.RuleConfigurationService;
+import java.util.List;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,6 +24,7 @@ public class AnalysisController {
     private final MultipleCounterpartyAnalysisService counterpartyService;
     private final RepeatedEqualValueAnalysisService equalValueService;
     private final ImportedSnapshotService importedSnapshotService;
+    private final RuleConfigurationService configurations;
 
     public AnalysisController(
             ForwardingAnalysisService forwardingService,
@@ -29,7 +32,7 @@ public class AnalysisController {
             CycleAnalysisService cycleService,
             MultipleCounterpartyAnalysisService counterpartyService,
             RepeatedEqualValueAnalysisService equalValueService,
-            ImportedSnapshotService importedSnapshotService
+            ImportedSnapshotService importedSnapshotService, RuleConfigurationService configurations
     ) {
         this.forwardingService = forwardingService;
         this.pathService = pathService;
@@ -37,6 +40,7 @@ public class AnalysisController {
         this.counterpartyService = counterpartyService;
         this.equalValueService = equalValueService;
         this.importedSnapshotService = importedSnapshotService;
+        this.configurations = configurations;
     }
 
     // F11: Time-Ordered Transfer Path
@@ -57,12 +61,17 @@ public class AnalysisController {
 
         var dataset = importedSnapshotService.loadLatest();
         model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
-        var matches = pathService.run(
-                dataset.graph(),
-                pathService.defaultRule(maxHops, maxDurationMinutes)
-        );
+        try {
+            var applied = configurations.resolve(pathService.defaultRule(maxHops, maxDurationMinutes));
+            applied.rule().getParameters().forEach((key, value) -> model.addAttribute(key, Integer.parseInt(value)));
+            model.addAttribute("managedParameter", applied.managedId() == null ? "" : applied.primaryParameter());
+            if (applied.managedId() != null) model.addAttribute("ruleNotice", "Admin-managed rule v" + applied.rule().getVersion() + (applied.rule().isEnabled() ? " (enabled)" : " (disabled)"));
+            model.addAttribute("matches", pathService.run(dataset.graph(), applied.rule()));
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("matches", List.of());
+        }
 
-        model.addAttribute("matches", matches);
         return "transfer-paths";
     }
 
@@ -82,12 +91,17 @@ public class AnalysisController {
 
         var dataset = importedSnapshotService.loadLatest();
         model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
-        var matches = cycleService.run(
-                dataset.graph(),
-                cycleService.defaultRule(maxDurationMinutes)
-        );
+        try {
+            var applied = configurations.resolve(cycleService.defaultRule(maxDurationMinutes));
+            applied.rule().getParameters().forEach((key, value) -> model.addAttribute(key, Integer.parseInt(value)));
+            model.addAttribute("managedParameter", applied.managedId() == null ? "" : applied.primaryParameter());
+            if (applied.managedId() != null) model.addAttribute("ruleNotice", "Admin-managed rule v" + applied.rule().getVersion() + (applied.rule().isEnabled() ? " (enabled)" : " (disabled)"));
+            model.addAttribute("matches", cycleService.run(dataset.graph(), applied.rule()));
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("matches", List.of());
+        }
 
-        model.addAttribute("matches", matches);
         return "transfer-cycles";
     }
 
@@ -107,12 +121,17 @@ public class AnalysisController {
 
         var dataset = importedSnapshotService.loadLatest();
         model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
-        var matches = forwardingService.run(
-                dataset.graph(),
-                forwardingService.defaultRule(maxGapMinutes)
-        );
+        try {
+            var applied = configurations.resolve(forwardingService.defaultRule(maxGapMinutes));
+            applied.rule().getParameters().forEach((key, value) -> model.addAttribute(key, Integer.parseInt(value)));
+            model.addAttribute("managedParameter", applied.managedId() == null ? "" : applied.primaryParameter());
+            if (applied.managedId() != null) model.addAttribute("ruleNotice", "Admin-managed rule v" + applied.rule().getVersion() + (applied.rule().isEnabled() ? " (enabled)" : " (disabled)"));
+            model.addAttribute("matches", forwardingService.run(dataset.graph(), applied.rule()));
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("matches", List.of());
+        }
 
-        model.addAttribute("matches", matches);
         return "forwarding";
     }
 
@@ -134,12 +153,17 @@ public class AnalysisController {
 
         var dataset = importedSnapshotService.loadLatest();
         model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
-        var matches = counterpartyService.run(
-                dataset.graph(),
-                counterpartyService.defaultRule(minCounterparties, windowMinutes)
-        );
+        try {
+            var applied = configurations.resolve(counterpartyService.defaultRule(minCounterparties, windowMinutes));
+            applied.rule().getParameters().forEach((key, value) -> model.addAttribute(key, Integer.parseInt(value)));
+            model.addAttribute("managedParameter", applied.managedId() == null ? "" : applied.primaryParameter());
+            if (applied.managedId() != null) model.addAttribute("ruleNotice", "Admin-managed rule v" + applied.rule().getVersion() + (applied.rule().isEnabled() ? " (enabled)" : " (disabled)"));
+            model.addAttribute("matches", counterpartyService.run(dataset.graph(), applied.rule()));
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("matches", List.of());
+        }
 
-        model.addAttribute("matches", matches);
         return "multiple-counterparty";
     }
 
@@ -163,12 +187,17 @@ public class AnalysisController {
 
         var dataset = importedSnapshotService.loadLatest();
         model.addAttribute("datasetLabel", "Imported CSV: " + dataset.fileName() + " (" + dataset.transactionCount() + " transactions)");
-        var matches = equalValueService.run(
-                dataset.graph(),
-                equalValueService.defaultRule(minTransfers, windowMinutes)
-        );
+        try {
+            var applied = configurations.resolve(equalValueService.defaultRule(minTransfers, windowMinutes));
+            applied.rule().getParameters().forEach((key, value) -> model.addAttribute(key, Integer.parseInt(value)));
+            model.addAttribute("managedParameter", applied.managedId() == null ? "" : applied.primaryParameter());
+            if (applied.managedId() != null) model.addAttribute("ruleNotice", "Admin-managed rule v" + applied.rule().getVersion() + (applied.rule().isEnabled() ? " (enabled)" : " (disabled)"));
+            model.addAttribute("matches", equalValueService.run(dataset.graph(), applied.rule()));
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            model.addAttribute("matches", List.of());
+        }
 
-        model.addAttribute("matches", matches);
         return "repeated-equal-value";
     }
 }

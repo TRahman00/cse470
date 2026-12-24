@@ -33,6 +33,7 @@ class DetectionPersistenceServiceTest {
     @Mock RepeatedEqualValueAnalysisService equalValue;
     @Mock AlertRepository alerts;
     @Mock AnalysisRunService runs;
+    @Mock RuleConfigurationService configurations;
     @InjectMocks DetectionPersistenceService service;
 
     private PatternMatch prepare(boolean existing, String runStatus) {
@@ -49,6 +50,7 @@ class DetectionPersistenceServiceTest {
                 12L, 1, "A 12-minute time-ordered cycle was found.");
         when(cycles.defaultRule(15)).thenReturn(new com.mfsfraudgraph.detection.domain.DetectionRule(
                 12L, 1, "TIME_ORDERED_CYCLE", Map.of("maxDurationMinutes", "15"), true));
+        when(configurations.resolve(any())).thenAnswer(invocation -> new RuleConfigurationService.Applied(invocation.getArgument(0), null, null, "maxDurationMinutes"));
         when(cycles.run(any(), any())).thenReturn(List.of(match));
         AnalysisRun run = new AnalysisRun();
         run.setId("run-one");

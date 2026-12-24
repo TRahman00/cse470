@@ -1,11 +1,17 @@
-body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; color: #222; }
-h1 { font-size: 24px; }
-h2 { font-size: 18px; margin-top: 30px; }
-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
-th { background: #f0f0f0; }
-.error { background: #fde2e2; padding: 10px; }
-.message { background: #e2effd; padding: 10px; }
-.muted { color: #666; }
-pre { white-space: pre-wrap; background: #f7f7f7; border: 1px solid #ccc; padding: 12px; font-size: 13px; }
-code { word-break: break-all; }
+* { box-sizing: border-box; }
+html { min-height: 100%; background: linear-gradient(135deg,#f4e8ff,#e9fff2) fixed; }
+body { font-family: "Segoe UI", Arial, sans-serif; max-width: 1100px; margin: 32px auto; padding: 28px; color: #391467; background: white; border: 1px solid #e2d4f4; border-radius: 16px; box-shadow: 0 8px 30px #54208412; }
+h1 { font-size: 26px; color: #542084; } h2 { font-size: 19px; margin-top: 30px; }
+a { color: #542084; font-weight: 600; } a:hover { color: #8643be; }
+body > p:first-child { padding: 12px; background: #f4e8ff; border-radius: 8px; line-height: 1.8; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { border: 1px solid #e2d4f4; padding: 10px; text-align: left; overflow-wrap: anywhere; }
+th { background: #f4e8ff; color: #542084; } tr:nth-child(even) td { background: #faf7ff; }
+input, select, textarea { font: inherit; max-width: 100%; padding: 9px; border: 1px solid #cbb4e4; border-radius: 7px; color: #391467; }
+button, input[type=submit] { background: #542084; color: white; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; font: inherit; font-weight: 600; }
+button:hover { background: #7135a6; } label { font-weight: 600; }
+.error { background: #fff0f1; color: #ab2839; padding: 12px; border-radius: 8px; }
+.message { background: #e9fff2; color: #185537; padding: 12px; border-radius: 8px; }
+.muted { color: #71558f; } pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f9f5ff; border: 1px solid #e2d4f4; padding: 14px; font-size: 13px; } code { word-break: break-all; }
+:focus-visible { outline: 3px solid #8643be; outline-offset: 3px; }
+@media(max-width: 700px) { body { margin: 12px; padding: 16px; overflow-x: auto; } }
