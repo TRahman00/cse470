@@ -1,156 +1,246 @@
 
 # MFS FraudGraph
-### Mobile Financial Services Fraud Pattern Detection
 
-**Course:** CSE470 - Software Engineering  
+Mobile Financial Fraud Pattern Detection System
+
+**Course:** CSE470 – Software Engineering  
 **University:** BRAC University  
 **Group:** 06
 
 ## Project Overview
 
-MFS FraudGraph is a web-based system designed to help investigators identify and review potentially suspicious transaction patterns in mobile financial services.
+MFS FraudGraph is a web-based transaction analysis and investigation system designed for mobile financial services in Bangladesh. It uses graph-based visualization and explainable detection rules to identify potentially suspicious transaction patterns involving bKash, Nagad and Rocket accounts.
 
-The project focuses on Bangladesh's mobile financial service environment, using synthetic transaction data representing providers such as bKash, Nagad, and Rocket.
+The system supports transaction importing, pattern detection, alert management, investigation workflows and report generation. Detected patterns are indicators for further investigation rather than confirmation of fraudulent activity.
 
-It uses explainable, rule-based detection and transaction network visualization to support investigation. A detected pattern is not proof of fraud, and all findings require human review.
+## Features
+
+- Role-based authentication and authorization
+- CSV transaction import and validation
+- Transaction graph visualization
+- Account transaction history and activity comparison
+- Time-ordered transfer path detection
+- Time-ordered cycle detection
+- Rapid onward transfer detection
+- Multiple counterparty detection
+- Repeated equal-value transfer detection
+- Analysis run tracking and comparison
+- Detection rule configuration and version history
+- Alert persistence and duplicate prevention
+- Related alert grouping
+- Investigation case management
+- Investigator assignment and status management
+- Investigation decision history
+- Case report generation and download
 
 ## Technology Stack
 
-- **Backend:** Java 21, Spring Boot 4.1.2
-- **Frontend:** HTML, CSS, JavaScript, Thymeleaf
-- **Database:** MongoDB
-- **Graph Visualization:** Cytoscape.js
-- **Build and Testing:** Maven, JUnit
+| Component | Technology |
+|---|---|
+| Backend | Java 21, Spring Boot 4.1.2 |
+| Security | Spring Security, BCrypt |
+| Database | MongoDB |
+| Frontend | HTML, CSS, JavaScript, Thymeleaf |
+| Graph Visualization | Cytoscape.js |
+| Build Tool | Maven Wrapper |
+| Testing | JUnit 5, Mockito |
+| Version Control | Git and GitHub |
 
-## Functional Features
-
-### F01-F05: Data Import and Transaction Analysis
-- **F01:** CSV transaction import and dataset snapshots
-- **F02:** Transaction data validation and error reporting
-- **F03:** Account-level incoming and outgoing transfers
-- **F04:** Transaction activity comparison across periods
-- **F05:** Investigation case report export
-
-### F06-F10: Graph Visualization and Exploration
-- **F06:** Interactive transaction network visualization
-- **F07:** Account-centered transaction timeline
-- **F08:** Connected accounts exploration
-- **F09:** Transaction pattern replay
-- **F10:** Analysis-run comparison
-
-### F11-F15: Fraud Pattern Detection
-- **F11:** Time-ordered transfer path detection
-- **F12:** Time-ordered cycle detection
-- **F13:** Rapid onward transfer detection
-- **F14:** Multiple counterparty detection
-- **F15:** Repeated equal-value transfer detection
-
-### F16-F20: Investigation and Review
-- **F16:** Analysis-run tracking and duplicate prevention
-- **F17:** Detection rule configuration and versioning
-- **F18:** Alert grouping and evidence review
-- **F19:** Investigation case creation and reviewer assignment
-- **F20:** Investigation decisions and review history
-
-## Team Members and Responsibilities
-
-| Team Member | GitHub Username | Responsibilities |
-|---|---|---|
-| Tashfin Rahman | TRahman00 | F01-F05 |
-| Fahima Kamal Pranty | fahimapranty-coder | F06-F10, final integration and testing |
-| Humayra Adiba | Ayra0101 | F11-F15 |
-| Labib Muhtasim | labibmuhtasim101 | F16-F20 |
-
-The project combines feature implementations from all four members. Original contribution histories are preserved in the repository.
-
-## Installation and Setup
-
-### Prerequisites
+## Prerequisites
 
 - Java Development Kit (JDK) 21
-- MongoDB installed and running locally
+- MongoDB Community Server
 - Git
-- A modern web browser
-- Internet connection for the externally loaded Cytoscape.js library
+- VS Code or another Java-compatible IDE
+- Internet connection for initial dependency installation
 
-### 1. Clone the Repository
+MongoDB Compass is recommended for database inspection.
+
+## Installation
+
+Clone the repository:
 
 ```bash
-git clone https://github.com/cse470fall26/cse470.git
+git clone https://github.com/TRahman00/cse470.git
 cd cse470
 ```
 
-### 2. Configure MongoDB
+During integration, use the integration branch:
 
-Start MongoDB on your local computer.
+```bash
+git switch integration/all-features-fahima
+```
 
-The application uses:
+Ensure MongoDB is running locally before starting the application.
+
+## Database Configuration
+
+The default MongoDB connection is:
 
 ```text
 mongodb://127.0.0.1:27017/mfs_fraudgraph
 ```
 
-The connection is configured in `src/main/resources/application.properties`.
+Configuration is located in:
 
-### 3. Run the Application
+```text
+src/main/resources/application.properties
+```
 
-On Windows PowerShell:
+The application supports environment variables for the MongoDB URI, server port and server address.
+
+For an existing database created before rule identity integration, follow the migration instructions in `docs/Database_Setup.md` before starting the updated application.
+
+## Running the Application
+
+On Windows:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The default application address is:
+On Linux or macOS:
 
-http://localhost:8080
-
-### 4. Sign In
-
-The project includes development-only user accounts with Admin, Analyst, Investigator, and Tester roles.
-
-Demo credentials are defined in `SecurityConfig.java` and must not be used for production deployment.
-
-## How to Demonstrate the System
-
-1. Sign in to the application.
-2. Open `/imports` and upload `sample-data/valid_10_rows.csv`.
-3. View the imported transactions through `/accounts` and `/activity`.
-4. Open `/graph` to explore the account network, timeline, connected accounts, and transaction replay.
-5. Run the five detection features under `/analysis`.
-6. Save detected findings as alerts.
-7. Open `/cases`, create an investigation case, and assign a reviewer.
-8. Record an investigation decision and inspect its history.
-9. Use `/compare` for analysis-run comparison.
-10. Use `/export` as an Investigator to generate a case report.
-
-## Testing
-
-Run the automated test suite on Windows:
-
-```powershell
-.\mvnw.cmd test
+```bash
+./mvnw spring-boot:run
 ```
 
-The integrated project previously completed a local test run with:
+Default application URL:
 
-**141 tests, 0 failures, 0 errors.**
+```text
+http://localhost:8080/login
+```
 
-Final verification should also include the application's interactive features and MongoDB connectivity.
+To use an alternative port on Windows:
 
-## Sample Data
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8095"
+```
 
-The `sample-data` directory contains example CSV files for successful imports and validation testing.
+## Demo Accounts
 
-All supplied example transactions are synthetic and intended for educational demonstrations.
+| Role | Username | Password |
+|---|---|---|
+| Administrator | admin | admin123 |
+| Analyst | analyst | analyst123 |
+| Investigator | investigator | investigator123 |
+| Tester | tester | tester123 |
 
-## Important Disclaimer
+These accounts are intended exclusively for local academic demonstrations.
 
-MFS FraudGraph is an academic software engineering project. It identifies transaction patterns that may require investigation. It does not establish criminal activity, make automated accusations, or block financial accounts.
+## User Roles
+
+- Administrator: manages detection rules and their version history.
+- Analyst: imports transactions, analyzes patterns and saves alerts.
+- Investigator: reviews alerts, manages investigations, records decisions and exports case reports.
+- Tester: accesses authenticated read-only workflows.
+
+## Sample Dataset
+
+Sample CSV files are available in the `sample-data` directory.
+
+| File | Purpose |
+|---|---|
+| valid_10_rows.csv | Valid transaction dataset |
+| with_errors.csv | Transaction validation scenarios |
+| bad_header.csv | Invalid CSV header scenario |
+
+Required CSV header:
+
+```csv
+transactionId,senderProvider,senderAccountId,receiverProvider,receiverAccountId,amount,timestamp,status
+```
+
+The provided datasets contain synthetic transaction records for academic demonstration.
+
+## Detection Rules
+
+| Feature | Detection Method |
+|---|---|
+| F11 | Time-ordered transfer paths |
+| F12 | Time-ordered cycle detection |
+| F13 | Rapid onward transfers |
+| F14 | Multiple counterparties |
+| F15 | Repeated equal-value transfers |
+
+Administrators can configure supported detection thresholds, enable or disable rules and maintain rule version history.
+
+Saved detection findings retain relevant rule information and supporting transaction evidence.
+
+## Typical Workflow
+
+1. Log in using an authorized account.
+2. Import and validate a transaction CSV file.
+3. Open the transaction graph.
+4. Analyze transaction patterns.
+5. Save relevant detection findings as alerts.
+6. Group related alerts.
+7. Create an investigation case.
+8. Assign an investigator.
+9. Record investigation decisions.
+10. Generate and download a case report.
+
+## Project Structure
+
+```text
+cse470/
+├── docs/
+├── sample-data/
+├── src/
+│   ├── main/
+│   │   ├── java/com/mfsfraudgraph/
+│   │   │   ├── config/
+│   │   │   ├── controller/
+│   │   │   ├── detection/
+│   │   │   ├── graph/
+│   │   │   ├── importing/
+│   │   │   ├── model/
+│   │   │   ├── repository/
+│   │   │   └── service/
+│   │   └── resources/
+│   │       ├── static/
+│   │       ├── templates/
+│   │       └── application.properties
+│   └── test/
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+└── README.md
+```
+
+## Automated Testing
+
+Run the automated test suite using:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+Recorded regression results before the final security and frontend updates:
+
+| Metric | Result |
+|---|---:|
+| Tests executed | 145 |
+| Passed | 145 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+
+The test suite covers detection algorithms, transaction validation, graph services, rule management, analysis runs, alert grouping, investigation cases, review history and report generation.
+
+Application startup was also confirmed after the frontend update. Full regression testing was not repeated after the final security and frontend changes.
+
+## Limitations
+
+- The system uses synthetic transaction data.
+- Detection is based on predefined and configurable rules.
+- Suspicious patterns do not establish proof of fraud.
+- Investigation decisions require human review.
+- Demo authentication and API security settings are intended for local academic use, not production deployment.
+- The system does not automatically block financial transactions.
 
 ## Repository
 
-**Project:** https://github.com/cse470fall26/cse470
+https://github.com/TRahman00/cse470
 
-**Final integration:** https://github.com/cse470fall26/cse470/pull/14
-
-**Contribution history:** https://github.com/cse470fall26/cse470/pull/15
+Developed as a group project for CSE470 Software Engineering at BRAC University.
