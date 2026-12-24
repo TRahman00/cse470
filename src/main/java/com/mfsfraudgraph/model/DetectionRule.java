@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "detection_rules")
@@ -16,6 +17,10 @@ public class DetectionRule {
     private String id;
 
     private String name;
+
+    @Indexed(name = "uk_detection_rule_key", unique = true)
+    private String ruleKey;
+
     private String description;
     private BigDecimal limit;
     private boolean enabled = true;
@@ -43,8 +48,8 @@ public class DetectionRule {
         }
 
         public RuleVersion(int version, BigDecimal limit,
-                           boolean enabled, Instant changedAt,
-                           String changedBy, String changeNote) {
+                boolean enabled, Instant changedAt,
+                String changedBy, String changeNote) {
             this.version = version;
             this.limit = limit;
             this.enabled = enabled;
@@ -116,6 +121,14 @@ public class DetectionRule {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getRuleKey() {
+        return ruleKey;
+    }
+
+    public void setRuleKey(String ruleKey) {
+        this.ruleKey = ruleKey;
     }
 
     public String getDescription() {

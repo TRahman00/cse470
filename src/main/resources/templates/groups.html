@@ -6,20 +6,24 @@
     <title>Alert Groups | MFS FraudGraph</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 30px; background: #101827; color: #e5e7eb; font-family: Arial, sans-serif; }
+        body { margin: 0; padding: 30px; background: linear-gradient(135deg, #f4e8ff, #e9fff2) fixed; color: #391467; font-family: "Segoe UI", Arial, sans-serif; }
         .container { max-width: 1100px; margin: auto; }
-        h1, h2, h3 { color: #fff; }
-        .subtitle, .muted { color: #9ca3af; }
-        .panel { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 22px; margin-bottom: 25px; }
-        label { display: block; color: #d1d5db; margin-top: 12px; }
-        input, textarea { width: 100%; padding: 11px; margin: 8px 0 15px; background: #111827; color: white; border: 1px solid #4b5563; border-radius: 6px; }
-        button, .link-button { display: inline-block; padding: 10px 16px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; text-decoration: none; }
-        .group { padding: 18px 0; border-bottom: 1px solid #374151; }
+        h1, h2, h3 { color: #391467; }
+        .subtitle, .muted { color: #71558f; }
+        .panel { background: #ffffff; border: 1px solid #e2d4f4; border-radius: 12px; padding: 22px; margin-bottom: 25px; }
+        label { display: block; color: #542084; margin-top: 12px; }
+        input, textarea { width: 100%; padding: 11px; margin: 8px 0 15px; background: #f9f5ff; color: #391467; border: 1px solid #cbb4e4; border-radius: 6px; }
+        button, .link-button { display: inline-block; padding: 10px 16px; background: #542084; color: white; border: 0; border-radius: 6px; cursor: pointer; text-decoration: none; }
+        .group { padding: 18px 0; border-bottom: 1px solid #e2d4f4; }
         .group:last-child { border-bottom: 0; }
-        .success { color: #4ade80; }
-        .error { color: #f87171; }
-        .top-link { color: #93c5fd; text-decoration: none; }
-        .pill { display: inline-block; background: #374151; padding: 5px 9px; border-radius: 20px; color: #d1d5db; font-size: 12px; }
+        .success { color: #197c58; }
+        .error { color: #ab2839; }
+        .top-link { color: #542084; text-decoration: none; }
+        .pill { display: inline-block; background: #e2d4f4; padding: 5px 9px; border-radius: 20px; color: #542084; font-size: 12px; }
+    
+        body { min-height: 100vh; }
+        .panel { box-shadow: 0 5px 20px #54208412; overflow-x: auto; }
+        :focus-visible { outline: 3px solid #8643be; outline-offset: 3px; }
     </style>
 </head>
 <body>

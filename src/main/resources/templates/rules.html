@@ -17,9 +17,9 @@
         body {
             margin: 0;
             padding: 30px;
-            background: #101827;
-            color: #e5e7eb;
-            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f4e8ff, #e9fff2) fixed;
+            color: #391467;
+            font-family: "Segoe UI", Arial, sans-serif;
         }
 
         .container {
@@ -28,17 +28,17 @@
         }
 
         h1, h2 {
-            color: #ffffff;
+            color: #391467;
         }
 
         .subtitle {
-            color: #9ca3af;
+            color: #71558f;
             margin-bottom: 25px;
         }
 
         .panel {
-            background: #1f2937;
-            border: 1px solid #374151;
+            background: #ffffff;
+            border: 1px solid #e2d4f4;
             border-radius: 12px;
             padding: 22px;
             margin-bottom: 25px;
@@ -48,9 +48,9 @@
             width: 100%;
             padding: 11px;
             margin: 8px 0 15px;
-            background: #111827;
+            background: #f9f5ff;
             color: white;
-            border: 1px solid #4b5563;
+            border: 1px solid #cbb4e4;
             border-radius: 6px;
         }
 
@@ -60,13 +60,13 @@
         }
 
         label {
-            color: #d1d5db;
+            color: #542084;
         }
 
         button, .link-button {
             display: inline-block;
             padding: 10px 16px;
-            background: #2563eb;
+            background: #542084;
             color: white;
             border: none;
             border-radius: 6px;
@@ -75,12 +75,12 @@
         }
 
         button:hover, .link-button:hover {
-            background: #1d4ed8;
+            background: #7135a6;
         }
 
         .rule {
             padding: 18px 0;
-            border-bottom: 1px solid #374151;
+            border-bottom: 1px solid #e2d4f4;
         }
 
         .rule:last-child {
@@ -88,33 +88,33 @@
         }
 
         .status-enabled {
-            color: #4ade80;
+            color: #197c58;
             font-weight: bold;
         }
 
         .status-disabled {
-            color: #f87171;
+            color: #ab2839;
             font-weight: bold;
         }
 
         .success {
-            color: #4ade80;
+            color: #197c58;
             margin-bottom: 15px;
         }
 
         .error {
-            color: #f87171;
+            color: #ab2839;
             margin-bottom: 15px;
         }
 
         .muted {
-            color: #9ca3af;
+            color: #71558f;
         }
 
         .update-form {
             margin-top: 15px;
             padding: 15px;
-            background: #111827;
+            background: #f9f5ff;
             border-radius: 8px;
         }
 
@@ -128,9 +128,13 @@
         }
 
         .top-link {
-            color: #93c5fd;
+            color: #542084;
             text-decoration: none;
         }
+    
+        body { min-height: 100vh; }
+        .panel { box-shadow: 0 5px 20px #54208412; overflow-x: auto; }
+        :focus-visible { outline: 3px solid #8643be; outline-offset: 3px; }
     </style>
 </head>
 
